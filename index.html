@@ -605,6 +605,10 @@ background:rgba(227,185,100,.08);font-size:11.5px;line-height:1.55;color:#E6DAC6
 .sv .sky .aurora{opacity:.85}
 .sv-hero,.sv-cats,.sv-note,.sv-wrap{position:relative;z-index:2}
 .sv-sleigh{position:fixed;top:54px;left:0;right:0;height:164px;overflow:hidden;pointer-events:none;z-index:3}
+/* Product view: keep the sleigh always on screen (display:none resets the original fly animation) */
+#shopView .sv-sleigh .rig{left:4%;animation:svCruise 26s ease-in-out infinite}
+@keyframes svCruise{0%{left:4%}50%{left:calc(100% - 360px)}100%{left:4%}}
+@media(max-width:860px){#shopView .sv-sleigh{top:58px;height:116px}}
 .sv-hdr::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:5px;pointer-events:none;
 background-image:
 radial-gradient(circle at 6px 2.5px,rgba(245,221,168,.95) 0 1.7px,rgba(245,221,168,0) 2.6px),
