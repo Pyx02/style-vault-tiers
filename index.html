@@ -145,7 +145,7 @@ display:grid;place-items:center;font-size:26px}
 @media(max-width:860px){
 .grid{grid-template-columns:1fr}
 .trust{grid-template-columns:1fr;gap:16px;margin-top:36px}
-.hero{padding:140px 0 22px}
+.hero{padding:180px 0 22px}
 .hdr-in{padding:10px 16px}
 .brand-txt span{display:none}
 .sec-head{flex-direction:column;align-items:flex-start;gap:6px}
@@ -175,7 +175,14 @@ box-shadow:0 0 50px rgba(227,185,100,.10) inset;animation:seal 6s ease-in-out in
 .pair .ar{font-size:14px;color:var(--gold);opacity:.7;flex:0 0 auto}
 .kv.gift b{color:var(--cream)}
 .t-name{margin:15px 0 6px}
-@media(max-width:860px){.seal{display:none}}
+@media(max-width:860px){
+.seal{display:grid;width:116px;height:116px;top:56px;right:0}
+.seal::before{inset:9px}
+.seal .s-mon{font-size:17px;line-height:1.12}
+.seal .s-sub{font-size:6.5px;letter-spacing:.13em;margin-top:3px}
+.seal .s-cta{font-size:6.5px;letter-spacing:.13em;margin-top:4px}
+.sv .seal{top:56px}
+}
 </style>
 <style>
 /* ===== festive pass ===== */
@@ -229,14 +236,13 @@ background:var(--redL);margin-right:7px;vertical-align:1px;box-shadow:0 0 8px rg
 <span class="brand-txt"><b>Style Vault</b><span>Christmas Gift Pool Catalog</span></span>
 </a>
 <nav class="nav">
-<a href="#tiers">Gift Pools</a>
 <a href="#about">About Us</a>
-<a class="nav-track" href="https://t.17track.net/zh-cn#nums=" target="_blank" rel="noopener" aria-label="Track your order with 17TRACK"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.6" y="7.4" width="12.6" height="10.6" rx="1.6" fill="#12352A"/><path d="M14.6 10.2h4.1c.7 0 1.3.45 1.55 1.1l1.35 3.7v2.9h-7z" fill="#12352A"/><path d="M16.4 11.8h2.3l.9 2.9h-3.2z" fill="#F3D9A2" opacity=".75"/><rect x="3.2" y="9.4" width="9.4" height="1.5" rx=".75" fill="#F3D9A2"/><rect x="3.2" y="12.2" width="6.6" height="1.5" rx=".75" fill="#F3D9A2"/><circle cx="6.4" cy="19.4" r="3" fill="#12352A"/><circle cx="6.4" cy="19.4" r="1.15" fill="#F3D9A2"/><circle cx="18.9" cy="19.4" r="3" fill="#12352A"/><circle cx="18.9" cy="19.4" r="1.15" fill="#F3D9A2"/></svg>Track order</a>
+<a class="nav-track" href="https://t.17track.net/zh-cn#nums=" target="_blank" rel="noopener" aria-label="Track your order with 17TRACK"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.6" y="7.4" width="12.6" height="10.6" rx="1.6" fill="#12352A"/><path d="M14.6 10.2h4.1c.7 0 1.3.45 1.55 1.1l1.35 3.7v2.9h-7z" fill="#12352A"/><path d="M16.4 11.8h2.3l.9 2.9h-3.2z" fill="#F3D9A2" opacity=".75"/><rect x="3.2" y="9.4" width="9.4" height="1.5" rx=".75" fill="#F3D9A2"/><rect x="3.2" y="12.2" width="6.6" height="1.5" rx=".75" fill="#F3D9A2"/><circle cx="6.4" cy="19.4" r="3" fill="#12352A"/><circle cx="6.4" cy="19.4" r="1.15" fill="#F3D9A2"/><circle cx="18.9" cy="19.4" r="3" fill="#12352A"/><circle cx="18.9" cy="19.4" r="1.15" fill="#F3D9A2"/></svg><span class="nt">Track order</span></a>
 </nav>
 </div>
 </header><main id="top" class="wrap">
 <section class="hero rise">
-<div class="seal" aria-hidden="true"><div><div class="s-mon">SV</div><div class="s-sub">Factory Direct</div><div class="s-sub">Est. 2026</div></div></div>
+<a class="seal seal-btn" href="#shop" aria-label="Back to the shop"><div><div class="s-mon">SHOP</div><div class="s-cta">Tap to enter</div><div class="s-sub">Factory Direct · Est. 2026</div></div></a>
 <div class="eyebrow">Merry Christmas · Gift Pool Catalog 2026</div>
 <h1>Open the vault<br>choose your <em>gift</em></h1>
 <p>Welcome to Style Vault. Shop as you like — every order unlocks a gift pool, and you pick the piece you love.</p>
@@ -458,5 +464,384 @@ function toast(msg){var el=document.getElementById('toast');if(!el)return;el.tex
 .nav .nav-track svg{width:18px;height:18px;display:block}
 .ft-track{color:var(--gold2)}
 @media(max-width:430px){.nav a:not(.nav-track){display:none}}
-</style></body>
+</style><style>
+/* ===== SHOP VIEW (front page) ===== */
+.sv{position:fixed;inset:0;z-index:100;display:none;overflow-y:auto;overflow-x:hidden;
+-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+background:radial-gradient(120% 85% at 50% -12%,#153B2B 0%,#0A2118 40%,#07190F 70%,#06130D 100%);
+padding-bottom:104px}
+.sv.on{display:block}
+.sv-hdr{position:sticky;top:0;z-index:6;border-bottom:1px solid rgba(247,235,217,.10);
+background:linear-gradient(180deg,rgba(6,19,13,.96),rgba(6,19,13,.78));backdrop-filter:blur(16px)}
+.sv-hdr-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sv-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#F7EBD9}
+.sv-brand .mk{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:15px;
+background:linear-gradient(140deg,#F5DDA8,#B78B3C);color:#12200F;box-shadow:0 6px 18px rgba(227,185,100,.28)}
+.sv-brand .txt{display:flex;flex-direction:column;line-height:1.06}
+.sv-brand .txt b{font-size:16px;letter-spacing:-.2px;font-weight:700;color:#F7EBD9;text-transform:none}
+.sv-brand .txt span{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#9CB6A6}
+.sv-hdr nav{display:flex;align-items:center;gap:8px}
+.sv-go{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;text-decoration:none;
+font-size:12.5px;font-weight:800;color:#12352A;background:linear-gradient(140deg,#F3D9A2,#D2A056);
+border:1px solid rgba(255,246,230,.5);box-shadow:0 8px 20px rgba(0,0,0,.35);transition:.2s}
+.sv-go:hover{transform:translateY(-1px);background:linear-gradient(140deg,#FFEFCB,#E2B56A)}
+.sv-hero{max-width:1180px;margin:0 auto;padding:176px 20px 8px}
+.sv-hero .eb{display:inline-flex;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.30em;
+text-transform:uppercase;color:#E3B964;font-weight:700}
+.sv-hero .eb::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,#E3B964)}
+.sv-hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(30px,5vw,50px);
+line-height:1.06;letter-spacing:-.02em;margin:14px 0 0;color:#F7EBD9}
+.sv-hero h1 em{font-style:italic;color:#F5DDA8}
+.sv-hero p{max-width:600px;margin:14px 0 0;color:#9CB6A6;font-size:14px;line-height:1.7}
+.sv-cats{max-width:1180px;margin:0 auto;padding:22px 20px 4px;display:flex;gap:9px;overflow-x:auto;scrollbar-width:none}
+.sv-cats::-webkit-scrollbar{display:none}
+.sv-cat{flex:0 0 auto;padding:9px 16px;border-radius:999px;border:1px solid rgba(227,185,100,.26);
+background:rgba(10,33,24,.6);color:#CFDFD2;font-size:12.5px;font-weight:600;transition:.2s;white-space:nowrap}
+.sv-cat:hover{border-color:rgba(227,185,100,.55);color:#F5DDA8}
+.sv-cat.on{background:linear-gradient(135deg,rgba(227,185,100,.28),rgba(227,185,100,.10));
+border-color:rgba(227,185,100,.72);color:#F5DDA8}
+.sv-wrap{max-width:1180px;margin:0 auto;padding:18px 20px 40px}
+.sv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.sv-card{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(227,185,100,.24);
+background:linear-gradient(165deg,rgba(16,49,38,.92),rgba(8,26,18,.96));
+cursor:pointer;transition:transform .26s cubic-bezier(.2,.8,.2,1),box-shadow .26s,border-color .26s}
+.sv-card:hover{transform:translateY(-4px);border-color:rgba(227,185,100,.58);box-shadow:0 22px 48px rgba(0,0,0,.44)}
+.sv-ph{position:relative;aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden;
+background:linear-gradient(150deg,#1B4634,#0C2418 72%)}
+.sv-ph::after{content:"";position:absolute;inset:0;
+background:radial-gradient(70% 60% at 50% 18%,rgba(245,221,168,.14),transparent 70%)}
+.sv-ph b{position:relative;z-index:2;font-family:Georgia,serif;font-weight:400;font-size:38px;letter-spacing:.06em;
+color:rgba(245,221,168,.5)}
+.sv-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3}
+.sv-tag{position:absolute;top:9px;left:9px;z-index:4;font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+font-weight:800;color:#F5DDA8;background:rgba(0,0,0,.46);border:1px solid rgba(245,221,168,.32);
+padding:4px 8px;border-radius:999px;backdrop-filter:blur(6px)}
+.sv-body{padding:12px 13px 14px}
+.sv-name{font-size:12.5px;font-weight:700;color:#F7EBD9;line-height:1.35;
+display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.sv-prow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+.sv-price{font-family:Georgia,serif;font-size:19px;color:#F5DDA8;letter-spacing:-.01em}
+.sv-add{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+border:1px solid rgba(227,185,100,.5);color:#F5DDA8;font-size:15px;line-height:1;
+background:rgba(227,185,100,.10);transition:.2s}
+.sv-add:hover{background:rgba(227,185,100,.3)}
+.sv-add.in{background:linear-gradient(140deg,#F3D9A2,#D2A056);color:#12352A;border-color:transparent;font-size:12px}
+.sv-empty{grid-column:1/-1;text-align:center;padding:70px 20px;color:#9CB6A6;font-size:13px}
+.sv-note{max-width:1180px;margin:0 auto;padding:0 20px}
+.sv-note div{font-size:11px;line-height:1.6;color:#7E9A88;border-left:2px solid rgba(227,185,100,.4);
+padding:2px 0 2px 11px}
+/* bottom bar */
+.sv-bar{position:fixed;left:0;right:0;bottom:0;z-index:120;display:none;
+background:linear-gradient(180deg,rgba(6,19,13,.86),rgba(6,19,13,.98));backdrop-filter:blur(18px);
+border-top:1px solid rgba(227,185,100,.26);padding:12px 0}
+.sv-bar.on{display:block}
+.sv-bar-in{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.sv-bar-l{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sv-bar-l b{font-family:Georgia,serif;font-weight:400;font-size:22px;color:#F5DDA8;line-height:1;letter-spacing:-.02em}
+.sv-bar-l span{font-size:11px;color:#9CB6A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-bar-l em{font-style:normal;color:#7FD3A0;font-weight:700}
+.sv-btn{flex:0 0 auto;padding:12px 20px;border-radius:12px;font-weight:800;font-size:13px;color:#12352A;
+background:linear-gradient(140deg,#F3D9A2,#D2A056);border:1px solid rgba(255,246,230,.45);
+box-shadow:0 8px 22px rgba(227,185,100,.16);transition:.2s}
+.sv-btn:hover{transform:translateY(-1px);background:linear-gradient(140deg,#FFEFCB,#E2B56A)}
+/* product sheet + list sheet */
+.svm{position:fixed;inset:0;z-index:140;display:grid;place-items:center;padding:18px;
+background:rgba(3,10,7,.76);backdrop-filter:blur(9px);opacity:0;visibility:hidden;
+transition:opacity .26s ease,visibility 0s linear .26s}
+.svm.on{opacity:1;visibility:visible;transition:opacity .26s ease,visibility 0s linear 0s}
+.svm-card{position:relative;width:min(430px,100%);max-height:92vh;overflow:auto;border-radius:20px;
+border:1px solid rgba(227,185,100,.35);background:linear-gradient(168deg,#123528,#081A12);
+box-shadow:0 34px 90px rgba(0,0,0,.62);transform:translateY(12px) scale(.98);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.svm.on .svm-card{transform:none}
+.svm-ph{aspect-ratio:1/1;display:grid;place-items:center;background:linear-gradient(150deg,#1B4634,#0C2418 72%);position:relative;overflow:hidden}
+.svm-ph b{font-family:Georgia,serif;font-size:64px;color:rgba(245,221,168,.45)}
+.svm-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.svm-in{padding:18px 20px 20px}
+.svm-cat{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#E3B964;font-weight:800}
+.svm-name{font-size:17px;font-weight:700;margin:9px 0 0;line-height:1.3}
+.svm-price{font-family:Georgia,serif;font-size:30px;color:#F5DDA8;margin:8px 0 0;letter-spacing:-.02em}
+.svm-desc{font-size:12px;line-height:1.62;color:#9CB6A6;margin:11px 0 16px}
+.svm-x{position:absolute;top:10px;right:10px;z-index:5;width:32px;height:32px;border-radius:50%;
+display:grid;place-items:center;color:#F7EBD9;font-size:15px;background:rgba(0,0,0,.5);border:1px solid rgba(247,235,217,.2)}
+.svm-go{display:flex;align-items:center;justify-content:space-between;width:100%;padding:13px 16px;border-radius:12px;
+font-weight:800;font-size:13px;color:#12352A;background:linear-gradient(140deg,#F3D9A2,#D2A056);transition:background .2s ease,filter .2s ease}
+.svm-go:hover{background:linear-gradient(140deg,#FFEFCB,#E2B56A)}
+.svm-go.in{background:linear-gradient(140deg,rgba(227,185,100,.24),rgba(227,185,100,.08));color:#F5DDA8;
+border:1px solid rgba(227,185,100,.5)}
+.li-row{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(247,235,217,.09)}
+.li-ph{width:52px;height:52px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;
+background:linear-gradient(150deg,#1B4634,#0C2418);border:1px solid rgba(227,185,100,.22);overflow:hidden;position:relative}
+.li-ph b{font-family:Georgia,serif;font-size:16px;color:rgba(245,221,168,.6)}
+.li-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.li-mid{flex:1;min-width:0}
+.li-n{font-size:12.5px;font-weight:700;line-height:1.3}
+.li-p{font-size:11.5px;color:#E3B964;margin-top:3px}
+.li-x{width:26px;height:26px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+color:#9CB6A6;border:1px solid rgba(247,235,217,.16);font-size:12px}
+.li-x:hover{color:#F7EBD9;border-color:rgba(227,185,100,.5)}
+.li-sum{display:flex;align-items:center;justify-content:space-between;padding:16px 0 4px;
+border-top:1px solid rgba(227,185,100,.26);margin-top:8px}
+.li-sum span{font-size:12px;color:#9CB6A6}
+.li-sum b{font-family:Georgia,serif;font-weight:400;font-size:24px;color:#F5DDA8}
+.li-hint{margin:12px 0 0;padding:11px 13px;border-radius:10px;border-left:2px solid #E3B964;
+background:rgba(227,185,100,.08);font-size:11.5px;line-height:1.55;color:#E6DAC6}
+.li-hint em{font-style:normal;color:#7FD3A0;font-weight:700}
+@media(max-width:1000px){.sv-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){
+.sv-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.sv-hdr-in{padding:10px 14px}
+.sv-brand .txt span{display:none}
+.sv-hero{padding:180px 14px 4px}
+.sv-cats{padding:16px 14px 2px}
+.sv-wrap{padding:14px 14px 30px}
+.sv-bar-in{padding:0 14px}
+.sv-bar-l b{font-size:19px}
+.sv-btn{padding:11px 15px;font-size:12.5px}
+.sv-name{min-height:32px}
+}
+</style>
+<style>
+.sv .sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sv .sky .aurora{opacity:.85}
+.sv-hero,.sv-cats,.sv-note,.sv-wrap{position:relative;z-index:2}
+.sv-sleigh{position:fixed;top:54px;left:0;right:0;height:164px;overflow:hidden;pointer-events:none;z-index:3}
+.sv-hdr::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:5px;pointer-events:none;
+background-image:
+radial-gradient(circle at 6px 2.5px,rgba(245,221,168,.95) 0 1.7px,rgba(245,221,168,0) 2.6px),
+radial-gradient(circle at 22px 2.5px,rgba(226,89,106,.92) 0 1.7px,rgba(226,89,106,0) 2.6px),
+radial-gradient(circle at 38px 2.5px,rgba(96,205,146,.92) 0 1.7px,rgba(96,205,146,0) 2.6px);
+background-size:54px 5px;background-repeat:repeat-x;
+filter:drop-shadow(0 0 3px rgba(245,221,168,.5))}
+.sv-nav{display:flex;align-items:center;gap:3px}
+.sv-nav>a{color:#9CB6A6;text-decoration:none;font-size:13px;padding:8px 11px;border-radius:10px;transition:.2s;white-space:nowrap}
+.sv-nav>a:hover{color:#F5DDA8;background:rgba(227,185,100,.08)}
+.sv-nav>a.on{color:#F5DDA8;font-weight:700}
+.sv-nav .sv-go{padding:8px 14px;font-size:12px;color:#12352A}
+.sv-nav .nt{white-space:nowrap}
+.sv-nav .sv-go:hover{color:#0B2A21;background:linear-gradient(140deg,#FFEFCB,#E2B56A)}
+.sv-nav .nav-track{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;
+background:linear-gradient(140deg,#F3D9A2,#D2A056);border:1px solid rgba(255,246,230,.5);color:#12352A;
+font-size:12px;font-weight:800;letter-spacing:.02em;box-shadow:0 8px 20px rgba(0,0,0,.35);
+box-shadow:0 8px 20px rgba(0,0,0,.35),0 0 0 3px rgba(227,185,100,.08);transition:.2s}
+.sv-nav .nav-track:hover{transform:translateY(-1px);border-color:rgba(255,246,230,.95);color:#0B2A21;
+background:linear-gradient(140deg,#FFEFCB,#E2B56A);box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 22px rgba(227,185,100,.38)}
+.sv-nav .nav-track svg{width:18px;height:18px;display:block}
+.seal-btn{pointer-events:auto;cursor:pointer;text-decoration:none;color:inherit;
+transition:transform .32s cubic-bezier(.2,.8,.2,1),border-color .32s,box-shadow .32s}
+.seal-btn:hover{transform:translateY(-3px) scale(1.035);border-color:rgba(245,221,168,.72);
+box-shadow:0 0 62px rgba(227,185,100,.24),0 20px 44px rgba(0,0,0,.42)}
+.seal-btn:hover .s-mon{text-shadow:0 0 28px rgba(245,221,168,.8)}
+.seal-btn:hover .s-cta{color:#F5DDA8}
+.seal-btn .s-cta{margin-top:8px;font-size:8.5px;letter-spacing:.24em;text-transform:uppercase;
+color:#E3B964;font-weight:800;transition:color .3s}
+.seal-btn .s-sub{font-size:8px;letter-spacing:.16em;white-space:nowrap}
+.sv .seal{top:72px}
+.sv .seal .s-mon{font-size:27px;line-height:1.12;letter-spacing:.05em}
+@media(min-width:861px){.sv-hero{padding-right:248px}}
+@media(max-width:860px){.sv-nav>a:not(.sv-go):not(.nav-track){display:none}.sv-nav .sv-go{padding:8px 12px}}
+@media(max-width:560px){.sv-nav{gap:6px}.sv-nav .nav-track{width:36px;height:36px;padding:0;justify-content:center;gap:0}
+.sv-nav .nav-track .nt{display:none}.sv-nav .sv-go{padding:8px 11px;font-size:11.5px}
+.sv-brand .txt b{font-size:15px}.sv-hdr-in{padding:10px 12px;gap:8px}}
+</style>
+<div class="sv" id="shopView">
+<div class="sv-hdr">
+<div class="sv-hdr-in">
+<a class="sv-brand" href="#shop"><span class="mk">SV</span><span class="txt"><b>Style Vault</b><span>Christmas Shop</span></span></a>
+<nav class="sv-nav">
+<a href="#about">About Us</a>
+<a class="nav-track" href="https://t.17track.net/zh-cn#nums=" target="_blank" rel="noopener" aria-label="Track your order with 17TRACK"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.6" y="7.4" width="12.6" height="10.6" rx="1.6" fill="#12352A"/><path d="M14.6 10.2h4.1c.7 0 1.3.45 1.55 1.1l1.35 3.7v2.9h-7z" fill="#12352A"/><path d="M16.4 11.8h2.3l.9 2.9h-3.2z" fill="#F3D9A2" opacity=".75"/><rect x="3.2" y="9.4" width="9.4" height="1.5" rx=".75" fill="#F3D9A2"/><rect x="3.2" y="12.2" width="6.6" height="1.5" rx=".75" fill="#F3D9A2"/><circle cx="6.4" cy="19.4" r="3" fill="#12352A"/><circle cx="6.4" cy="19.4" r="1.15" fill="#F3D9A2"/><circle cx="18.9" cy="19.4" r="3" fill="#12352A"/><circle cx="18.9" cy="19.4" r="1.15" fill="#F3D9A2"/></svg><span class="nt">Track order</span></a>
+</nav>
+</div>
+</div>
+<div class="sv-hero">
+<a class="seal seal-btn" href="#gifts" aria-label="Open the gift pools"><div><div class="s-mon">GIFT</div><div class="s-mon">POOLS</div><div class="s-cta">Tap to enter</div></div></a>
+<div class="eb">Christmas 2026 · Factory Direct</div>
+<h1>Shop the <em>collection</em></h1>
+<p>Browse everything in one place. Pick what you like — when your order reaches $50, a gift pool opens and you choose one piece from it, on us.</p>
+</div>
+<div class="sv-cats" id="svCats"></div>
+<div class="sv-note" id="svNote"><div>Sample layout — real product photos and prices will load from the catalog data.</div></div>
+<div class="sv-wrap">
+<div class="sv-grid" id="svGrid"></div>
+</div>
+</div>
+<div class="sv-bar" id="svBar">
+<div class="sv-bar-in">
+<div class="sv-bar-l"><b id="svSum">$0.00</b><span id="svHint">Add $50 to unlock your first gift pool</span></div>
+<button class="sv-btn" id="svOpen">Review list</button>
+</div>
+</div>
+<div class="svm" id="svM"><div class="svm-card" role="dialog" aria-modal="true">
+<button class="svm-x" id="svMX" aria-label="Close">✕</button>
+<div class="svm-ph" id="svMPh"></div>
+<div class="svm-in">
+<div class="svm-cat" id="svMCat"></div>
+<div class="svm-name" id="svMName"></div>
+<div class="svm-price" id="svMPrice"></div>
+<div class="svm-desc" id="svMDesc"></div>
+<button class="svm-go" id="svMGo"></button>
+</div>
+</div></div>
+<div class="svm" id="svL"><div class="svm-card" role="dialog" aria-modal="true">
+<button class="svm-x" id="svLX" aria-label="Close">✕</button>
+<div class="svm-in" style="padding-top:22px">
+<div class="svm-cat">Your list</div>
+<div class="svm-name" style="margin-bottom:4px">Selected pieces</div>
+<div id="svList"></div>
+<div class="li-sum"><span>Order total</span><b id="svLSum">$0.00</b></div>
+<div class="li-hint" id="svLHint"></div>
+<a class="svm-go" id="svLGo" href="#gifts" style="margin-top:14px;text-decoration:none">Choose your gift <span>→</span></a>
+</div>
+</div></div>
+<script>
+(function(){
+var D='\u0024';
+var CATS=[{k:'all',n:'All'},{k:'clothing',n:'Clothing'},{k:'toys',n:'Toys'},{k:'watches',n:'Watches'},{k:'jewelry',n:'Jewelry'},{k:'bags',n:'Bags'}];
+/* EDIT HERE: replace with real products. img: 'pools/pool-01/xxx.jpg' */
+var PRODUCTS=[
+{id:'c1',n:'Oversized Cotton Hoodie',p:22.5,c:'clothing',ab:'OH',d:'Heavyweight fleece, unisex fit. Available in pine, cream and charcoal.'},
+{id:'c2',n:'Cashmere Blend Scarf',p:18.9,c:'clothing',ab:'CS',d:'Soft brushed finish, 200 x 35 cm, gift-boxed.'},
+{id:'t1',n:'Teddy Bear Plush 40cm',p:12.9,c:'toys',ab:'TB',d:'Super-soft plush with embroidered details. Safe for all ages.'},
+{id:'t2',n:'Santa Figure Set',p:15.9,c:'toys',ab:'SF',d:'Hand-painted resin Santa with two reindeer, 22 cm tall.'},
+{id:'w1',n:'Steel Quartz Watch',p:39.9,c:'watches',ab:'WQ',d:'Stainless case, mineral glass, 30 m water resistant.'},
+{id:'w2',n:'Leather Strap Watch',p:45.0,c:'watches',ab:'LW',d:'Genuine leather band, Japanese movement, gift box included.'},
+{id:'j1',n:'Pearl Drop Earrings',p:16.9,c:'jewelry',ab:'PE',d:'Freshwater pearl drops with gold-tone hooks.'},
+{id:'j2',n:'Layered Gold Necklace',p:19.9,c:'jewelry',ab:'GN',d:'Three-layer chain, 18k gold plated, 40 cm + extender.'},
+{id:'b1',n:'Mini Crossbody Bag',p:28.9,c:'bags',ab:'MB',d:'Pebbled vegan leather, adjustable strap, fits a phone and cards.'},
+{id:'b2',n:'Quilted Tote',p:34.9,c:'bags',ab:'QT',d:'Quilted body with chain handle, roomy enough for a laptop.'}
+];
+var TIER_MIN=[50,101,301,501], TIER_GIFT=[30,60,120,300];
+var cart={}, cat='all', cur=null;
+try{cart=JSON.parse(localStorage.getItem('sv_cart')||'{}')||{};}catch(e){cart={};}
+function save(){try{localStorage.setItem('sv_cart',JSON.stringify(cart));}catch(e){}}
+function byId(id){for(var i=0;i<PRODUCTS.length;i++){if(PRODUCTS[i].id===id)return PRODUCTS[i];}return null;}
+function money(n){return D+(Math.round(n*100)/100).toFixed(2);}
+function total(){var s=0;for(var k in cart){var p=byId(k);if(p)s+=p.p*cart[k];}return s;}
+function count(){var n=0;for(var k in cart)n+=cart[k];return n;}
+function tierOf(v){var t=-1;for(var i=0;i<TIER_MIN.length;i++){if(v>=TIER_MIN[i])t=i;}return t;}
+function ph(p,cls){return '<div class="'+cls+'">'+(p.img?'<img src="'+p.img+'" alt="'+p.n+'" loading="lazy">':'<b>'+p.ab+'</b>')+'</div>';}
+
+var catsEl=document.getElementById('svCats');
+catsEl.innerHTML=CATS.map(function(c){return '<button class="sv-cat'+(c.k==='all'?' on':'')+'" data-k="'+c.k+'">'+c.n+'</button>';}).join('');
+catsEl.addEventListener('click',function(e){
+var b=e.target.closest('.sv-cat'); if(!b)return;
+cat=b.getAttribute('data-k');
+[].forEach.call(catsEl.children,function(x){x.classList.toggle('on',x===b);});
+render();
+});
+
+function render(){
+var g=document.getElementById('svGrid');
+var list=PRODUCTS.filter(function(p){return cat==='all'||p.c===cat;});
+if(!list.length){g.innerHTML='<div class="sv-empty">No products in this category yet.</div>';return;}
+g.innerHTML=list.map(function(p){
+return '<article class="sv-card" data-id="'+p.id+'">'
++'<div class="sv-ph">'+(p.img?'<img src="'+p.img+'" alt="'+p.n+'" loading="lazy">':'<b>'+p.ab+'</b>')+'</div>'
++'<span class="sv-tag">'+labelOf(p.c)+'</span>'
++'<div class="sv-body"><div class="sv-name">'+p.n+'</div>'
++'<div class="sv-prow"><span class="sv-price">'+money(p.p)+'</span>'
++'<button class="sv-add'+(cart[p.id]?' in':'')+'" data-add="'+p.id+'" aria-label="Add to list">'+(cart[p.id]?'✓':'+')+'</button>'
++'</div></div></article>';
+}).join('');
+}
+function labelOf(k){for(var i=0;i<CATS.length;i++){if(CATS[i].k===k)return CATS[i].n;}return k;}
+
+document.getElementById('svGrid').addEventListener('click',function(e){
+var add=e.target.closest('[data-add]');
+if(add){e.stopPropagation();var id=add.getAttribute('data-add');cart[id]=(cart[id]||0)+1;save();render();sync();return;}
+var card=e.target.closest('.sv-card');
+if(card){openP(card.getAttribute('data-id'));}
+});
+
+function openP(id){
+var p=byId(id); if(!p)return; cur=id;
+document.getElementById('svMPh').innerHTML=p.img?'<img src="'+p.img+'" alt="'+p.n+'">':'<b>'+p.ab+'</b>';
+document.getElementById('svMCat').textContent=labelOf(p.c);
+document.getElementById('svMName').textContent=p.n;
+document.getElementById('svMPrice').textContent=money(p.p);
+document.getElementById('svMDesc').textContent=p.d||'';
+var go=document.getElementById('svMGo');
+go.className='svm-go'+(cart[p.id]?' in':'');
+go.innerHTML=cart[p.id]?'<span>In your list ✓</span><span>'+cart[p.id]+'</span>':'<span>Add to list</span><span>+</span>';
+document.getElementById('svM').classList.add('on');
+}
+document.getElementById('svMGo').onclick=function(){
+if(!cur)return;
+cart[cur]=(cart[cur]||0)+1;save();render();sync();openP(cur);
+};
+document.getElementById('svMX').onclick=function(){document.getElementById('svM').classList.remove('on');};
+document.getElementById('svM').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on');});
+
+function sync(){
+var v=total(), n=count(), t=tierOf(v);
+document.getElementById('svSum').textContent=money(v);
+document.getElementById('svBar').classList.toggle('on', document.getElementById('shopView').classList.contains('on'));
+var hint=document.getElementById('svHint');
+if(n===0){hint.innerHTML='Add '+D+'50 to unlock your first gift pool';}
+else if(t<0){hint.innerHTML='Add '+money(TIER_MIN[0]-v)+' more to unlock the <em>'+D+'30 gift pool</em>';}
+else if(t<3){
+var need=TIER_MIN[t+1]-v;
+hint.innerHTML='Unlocked <em>'+D+TIER_GIFT[t]+' pool</em> — '+money(need)+' more unlocks '+D+TIER_GIFT[t+1];
+}else{
+hint.innerHTML='Top tier unlocked <em>'+D+'300 pool</em>';
+}
+var lh=document.getElementById('svLHint');
+var lt=tierOf(v);
+if(lt<0){lh.innerHTML='Add '+money(TIER_MIN[0]-v)+' more to unlock the '+D+'30 gift pool.';}
+else if(lt===3){lh.innerHTML='You have unlocked the <em>'+D+'300 gift pool</em> — pick any piece from it.';}
+else{lh.innerHTML='You have unlocked the <em>'+D+TIER_GIFT[lt]+' gift pool</em>. '+money(TIER_MIN[lt+1]-v)+' more unlocks '+D+TIER_GIFT[lt+1]+'.';}
+}
+
+document.getElementById('svOpen').onclick=function(){
+var box=document.getElementById('svList');
+var keys=Object.keys(cart);
+if(!keys.length){box.innerHTML='<div class="sv-empty" style="padding:34px 0">Your list is empty.</div>';}
+else{box.innerHTML=keys.map(function(k){
+var p=byId(k); if(!p)return '';
+return '<div class="li-row"><div class="li-ph">'+(p.img?'<img src="'+p.img+'" alt="">':'<b>'+p.ab+'</b>')+'</div>'
++'<div class="li-mid"><div class="li-n">'+p.n+'</div><div class="li-p">'+money(p.p)+' × '+cart[k]+'</div></div>'
++'<button class="li-x" data-del="'+k+'">✕</button></div>';
+}).join('');}
+document.getElementById('svLSum').textContent=money(total());
+sync();
+document.getElementById('svL').classList.add('on');
+};
+document.getElementById('svList').addEventListener('click',function(e){
+var d=e.target.closest('[data-del]'); if(!d)return;
+delete cart[d.getAttribute('data-del')];save();render();sync();
+document.getElementById('svOpen').click();
+});
+document.getElementById('svLX').onclick=function(){document.getElementById('svL').classList.remove('on');};
+document.getElementById('svL').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on');});
+
+function route(){
+var h=(location.hash||'').replace('#','');
+var shop=!(h==='gifts'||h==='tiers'||h==='about');
+var v=document.getElementById('shopView');
+v.classList.toggle('on',shop);
+document.body.style.overflow=shop?'hidden':'';
+if(shop){v.scrollTop=0;}
+else{
+document.getElementById('svM').classList.remove('on');
+document.getElementById('svL').classList.remove('on');
+window.scrollTo(0,0);
+if(h==='about'||h==='tiers'){var tg=document.getElementById(h);if(tg)setTimeout(function(){var y=tg.getBoundingClientRect().top+window.pageYOffset-66;var de=document.documentElement,sb=de.style.scrollBehavior;de.style.scrollBehavior='auto';window.scrollTo(0,y);setTimeout(function(){de.style.scrollBehavior=sb;},260);},80);}
+}
+sync();
+}
+(function(){
+var v=document.getElementById('shopView'); if(!v) return;
+var sky=document.querySelector('.sky');
+if(sky){var s=sky.cloneNode(true); s.removeAttribute('id');
+[].forEach.call(s.querySelectorAll('[id]'),function(n){n.removeAttribute('id');});
+v.insertBefore(s,v.firstChild);}
+var sl=document.querySelector('.sleigh');
+if(sl){var c2=sl.cloneNode(true); c2.classList.add('sv-sleigh'); c2.removeAttribute('aria-hidden'); v.insertBefore(c2,v.firstChild);}
+})();
+window.addEventListener('hashchange',route);
+render();route();
+})();
+</script>
+
+</body>
 </html>
