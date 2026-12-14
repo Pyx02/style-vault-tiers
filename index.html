@@ -285,6 +285,8 @@ background:var(--redL);margin-right:7px;vertical-align:1px;box-shadow:0 0 8px rg
 <button class="k-btn" id="shGo"><span>Open Gift Pool</span><span class="arw">↗</span></button>
 </div>
 </div><script>
+window.SV_CATALOG = 'https://twilight-wind-1f14.2403582459.workers.dev';
+</script><script>
 /* EDIT ONLY THIS BLOCK: gift pool link and password for each pool.
    url = gift pool address; leave pw as '' when the pool needs no password. */
 var D = '\u0024';
@@ -332,6 +334,31 @@ ch.innerHTML = '<b>'+D+t.min+'–'+t.max+'</b><span>gift pool '+D+t.gift+'+</spa
 ch.addEventListener('click', function(e){ e.preventDefault(); openSh(i); });
 chips.appendChild(ch);
 });
+/* 礼品图库：从后台读取每一档的礼品图片 */
+(function(){
+var api = window.SV_CATALOG || '';
+if(!api) return;
+fetch(api.replace(/\/+$/,'') + '/api/gifts', {cache:'no-store'})
+ .then(function(r){ return r.ok ? r.json() : null; })
+ .then(function(d){
+   if(!d || !Array.isArray(d.gifts) || !d.gifts.length) return;
+   var byTier = {};
+   d.gifts.forEach(function(g){ if(g.off) return; (byTier[g.tier] = byTier[g.tier] || []).push(g); });
+   Object.keys(byTier).forEach(function(k){
+     var card = grid.children[Number(k)];
+     if(!card) return;
+     var box = document.createElement('div');
+     box.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px';
+     box.innerHTML = byTier[k].slice(0,8).map(function(g){
+       return '<a href="'+g.img+'" target="_blank" rel="noopener" title="'+g.n+'" style="display:block;aspect-ratio:1;border-radius:9px;overflow:hidden;border:1px solid rgba(227,185,100,.26);background:#0A2118">'
+         +'<img src="'+g.img+'" alt="'+g.n+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">'
+         +'</a>';
+     }).join('');
+     var btn = card.querySelector('.go');
+     if(btn) card.insertBefore(box, btn); else card.appendChild(box);
+   });
+ })['catch'](function(){});
+})();
 grid.addEventListener('click', function(e){
 var b = e.target.closest('.go');
 if(!b) return;
@@ -666,6 +693,7 @@ color:#E3B964;font-weight:800;transition:color .3s}
 <p>Browse the full collection at factory-direct prices, restocked every day.</p>
 </div>
 <div class="sv-cats" id="svCats"></div>
+<div class="sv-cats" id="svSubs" style="display:none;padding-top:0"></div>
 <div class="sv-note" id="svNote"><div>Factory direct · Ships worldwide</div></div>
 <div class="sv-wrap">
 <div class="sv-grid" id="svGrid"></div>
@@ -702,7 +730,7 @@ color:#E3B964;font-weight:800;transition:color .3s}
 <script>
 (function(){
 var D='\u0024';
-var CATS=[{k:'all',n:'All'},{k:'clothing',n:'Clothing'},{k:'toys',n:'Toys'},{k:'watches',n:'Watches'},{k:'jewelry',n:'Jewelry'},{k:'bags',n:'Bags'}];
+var CATS=[{k:'all',n:'All'}], SUBS=[], SUB='';
 /* EDIT HERE: replace with real products. img: 'pools/pool-01/xxx.jpg' */
 var PRODUCTS=[
 {id:'c1',n:'Oversized Cotton Hoodie',p:22.5,c:'clothing',ab:'OH',d:'Heavyweight fleece, unisex fit. Available in pine, cream and charcoal.'},
@@ -727,30 +755,51 @@ function count(){var n=0;for(var k in cart)n+=cart[k];return n;}
 function tierOf(v){var t=-1;for(var i=0;i<TIER_MIN.length;i++){if(v>=TIER_MIN[i])t=i;}return t;}
 function ph(p,cls){return '<div class="'+cls+'">'+(p.img?'<img src="'+p.img+'" alt="'+p.n+'" loading="lazy">':'<b>'+p.ab+'</b>')+'</div>';}
 
-var catsEl=document.getElementById('svCats');
-catsEl.innerHTML=CATS.map(function(c){return '<button class="sv-cat'+(c.k==='all'?' on':'')+'" data-k="'+c.k+'">'+c.n+'</button>';}).join('');
+var catsEl=document.getElementById('svCats'), subsEl=document.getElementById('svSubs');
+function buildCats(){
+catsEl.innerHTML=CATS.map(function(c){return '<button class="sv-cat'+(c.k===cat?' on':'')+'" data-k="'+c.k+'">'+c.n+'</button>';}).join('');
+buildSubs();
+}
+function buildSubs(){
+if(cat==='all'||!SUBS.length){subsEl.style.display='none';subsEl.innerHTML='';return;}
+subsEl.style.display='';
+subsEl.innerHTML='<button class="sv-cat'+(SUB===''?' on':'')+'" data-s="">All</button>'
++SUBS.map(function(s){return '<button class="sv-cat'+(s.k===SUB?' on':'')+'" data-s="'+s.k+'">'+s.n+'</button>';}).join('');
+}
 catsEl.addEventListener('click',function(e){
 var b=e.target.closest('.sv-cat'); if(!b)return;
-cat=b.getAttribute('data-k');
-[].forEach.call(catsEl.children,function(x){x.classList.toggle('on',x===b);});
+cat=b.getAttribute('data-k'); SUB=''; SUBS=[];
+for(var i=0;i<CATS.length;i++){if(CATS[i].k===cat){SUBS=CATS[i].subs||[];}}
+buildCats(); render();
+});
+subsEl.addEventListener('click',function(e){
+var b=e.target.closest('.sv-cat'); if(!b)return;
+SUB=b.getAttribute('data-s')||'';
+[].forEach.call(subsEl.children,function(x){x.classList.toggle('on',x===b);});
 render();
 });
+buildCats();
 
 function render(){
 var g=document.getElementById('svGrid');
-var list=PRODUCTS.filter(function(p){return cat==='all'||p.c===cat;});
+var list=PRODUCTS.filter(function(p){return (cat==='all'||p.cat===cat||p.c===cat)&&(!SUB||p.sub===SUB);});
 if(!list.length){g.innerHTML='<div class="sv-empty">No products in this category yet.</div>';return;}
 g.innerHTML=list.map(function(p){
 return '<article class="sv-card" data-id="'+p.id+'">'
 +'<div class="sv-ph">'+(p.img?'<img src="'+p.img+'" alt="'+p.n+'" loading="lazy">':'<b>'+p.ab+'</b>')+'</div>'
-+'<span class="sv-tag">'+labelOf(p.c)+'</span>'
++'<span class="sv-tag">'+pathOf(p)+'</span>'
 +'<div class="sv-body"><div class="sv-name">'+p.n+'</div>'
 +'<div class="sv-prow"><span class="sv-price">'+money(p.p)+'</span>'
 +'<button class="sv-add'+(cart[p.id]?' in':'')+'" data-add="'+p.id+'" aria-label="Add to list">'+(cart[p.id]?'✓':'+')+'</button>'
 +'</div></div></article>';
 }).join('');
 }
-function labelOf(k){for(var i=0;i<CATS.length;i++){if(CATS[i].k===k)return CATS[i].n;}return k;}
+function labelOf(k){for(var i=0;i<CATS.length;i++){if(CATS[i].k===k)return CATS[i].n;}return k||'Uncategorised';}
+function pathOf(p){
+var a=labelOf(p.cat||p.c);
+if(p.sub){for(var i=0;i<CATS.length;i++){var ss=CATS[i].subs||[];for(var j=0;j<ss.length;j++){if(ss[j].k===p.sub)return a+' · '+ss[j].n;}}}
+return a;
+}
 
 document.getElementById('svGrid').addEventListener('click',function(e){
 var add=e.target.closest('[data-add]');
@@ -851,16 +900,25 @@ render();route();
 function apply(d){
 if(!d||!Array.isArray(d.products))return;
 var list=d.products.filter(function(p){return p&&p.off!==true;}).map(function(p){
-return {id:String(p.id),n:p.n||'Untitled',p:Number(p.p)||0,c:p.c||'clothing',ab:(p.ab||(p.n||'?').slice(0,2)).toUpperCase(),d:p.d||'',img:p.img||''};
+return {id:String(p.id),n:p.n||'Untitled',p:Number(p.p)||0,c:p.cat||p.c||'',cat:p.cat||p.c||'',sub:p.sub||'',ab:(p.ab||(p.n||'?').slice(0,2)).toUpperCase(),d:p.d||'',img:p.img||''};
 });
-if(!list.length)return;
 PRODUCTS=list;render();if(typeof sync==='function')sync();
 }
+function applyCats(arr){
+if(!arr||!arr.length)return;
+var tops=arr.filter(function(c){return !c.parent;});
+CATS=[{k:'all',n:'All'}].concat(tops.map(function(t){
+return {k:t.id,n:t.name,subs:arr.filter(function(c){return c.parent===t.id;}).map(function(s){return {k:s.id,n:s.name};})};
+}));
+if(cat!=='all'){SUBS=[];for(var i=0;i<CATS.length;i++){if(CATS[i].k===cat)SUBS=CATS[i].subs||[];}}
+buildCats();render();
+}
 function fromLocal(){try{fetch('data/products.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(apply)['catch'](function(){});}catch(e){}}
-var CATALOG_API='https://twilight-wind-1f14.2403582459.workers.dev';/* 团队后台地址 */
+var CATALOG_API=(window.SV_CATALOG||'');/* 团队后台地址 */
 if(CATALOG_API){
 var base=CATALOG_API.replace(/\/+$/,'');
-fetch(base+'/api/products').then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.products&&d.products.length)apply(d);else fromLocal();})['catch'](fromLocal);
+fetch(base+'/api/cats',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.cats)applyCats(d.cats);})['catch'](function(){});
+fetch(base+'/api/products',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.products)apply(d);else fromLocal();})['catch'](fromLocal);
 }else{fromLocal();}
 })();
 })();
