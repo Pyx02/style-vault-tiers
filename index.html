@@ -370,7 +370,7 @@ var ch = document.createElement('a');
 ch.className = 'chip';
 ch.href = '#tiers';
 ch.innerHTML = '<b>'+D+t.min+'–'+t.max+'</b><span>gift pool '+D+t.gift+'+</span>';
-ch.addEventListener('click', function(e){ e.preventDefault(); openSh(i); });
+ch.addEventListener('click', function(e){ e.preventDefault(); if(t.url){ openSh(i); }else{ openPool(i); } });
 chips.appendChild(ch);
 });
 /* 礼品图库：从后台读取每一档的礼品图片 */
@@ -384,20 +384,6 @@ fetch(api.replace(/\/+$/,'') + '/api/gifts', {cache:'no-store'})
    var byTier = {};
    d.gifts.forEach(function(g){ if(g.off) return; (byTier[g.tier] = byTier[g.tier] || []).push(g); });
    window.SV_GIFTS = byTier;
-   Object.keys(byTier).forEach(function(k){
-     var card = grid.children[Number(k)];
-     if(!card) return;
-     var box = document.createElement('div');
-     box.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px;cursor:pointer';
-     box.innerHTML = byTier[k].slice(0,8).map(function(g){
-       return '<a href="'+g.img+'" target="_blank" rel="noopener" title="'+g.n+'" style="display:block;aspect-ratio:1;border-radius:9px;overflow:hidden;border:1px solid rgba(227,185,100,.26);background:#0A2118">'
-         +'<img src="'+g.img+'" alt="'+g.n+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">'
-         +'</a>';
-     }).join('');
-     var btn = card.querySelector('.go');
-     if(btn) card.insertBefore(box, btn); else card.appendChild(box);
-     box.addEventListener('click', function(e){ e.preventDefault(); openPool(Number(k)); });
-   });
  })['catch'](function(){});
 })();
 grid.addEventListener('click', function(e){
