@@ -700,6 +700,62 @@ border-top:1px solid rgba(227,185,100,.26);margin-top:8px}
 .li-hint{margin:12px 0 0;padding:11px 13px;border-radius:10px;border-left:2px solid #E3B964;
 background:rgba(227,185,100,.08);font-size:11.5px;line-height:1.55;color:#E6DAC6}
 .li-hint em{font-style:normal;color:#7FD3A0;font-weight:700}
+/* checkout */
+.co{position:fixed;inset:0;z-index:160;display:grid;place-items:center;padding:18px;
+background:rgba(3,10,7,.8);backdrop-filter:blur(10px);opacity:0;visibility:hidden;
+transition:opacity .26s ease,visibility 0s linear .26s}
+.co.on{opacity:1;visibility:visible;transition:opacity .26s ease,visibility 0s linear 0s}
+.co-card{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:20px;
+border:1px solid rgba(227,185,100,.35);background:linear-gradient(168deg,#123528,#081A12);
+box-shadow:0 34px 90px rgba(0,0,0,.66);padding:24px 22px 22px;transform:translateY(12px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.co.on .co-card{transform:none}
+.co-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+color:#F7EBD9;font-size:15px;background:rgba(0,0,0,.45);border:1px solid rgba(247,235,217,.2)}
+.co-lab{font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:#E3B964;font-weight:800}
+.co-ttl{font-family:Georgia,serif;font-size:26px;color:#F5DDA8;margin:6px 0 0;letter-spacing:-.02em}
+.co-sub{font-size:12px;color:#9CB6A6;margin:7px 0 16px;line-height:1.6}
+.co-items{margin:6px 0 12px}
+.co-it{display:flex;gap:11px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(247,235,217,.08)}
+.co-it .ph{width:46px;height:56px;border-radius:8px;overflow:hidden;flex:0 0 auto;background:linear-gradient(150deg,#1B4634,#0C2418);
+border:1px solid rgba(227,185,100,.2);display:grid;place-items:center}
+.co-it .ph img{width:100%;height:100%;object-fit:cover}
+.co-it .ph b{font-family:Georgia,serif;font-size:15px;color:rgba(245,221,168,.6)}
+.co-it .nm{flex:1;min-width:0;font-size:12.5px;line-height:1.35}
+.co-it .pr{font-size:12px;color:#E3B964;white-space:nowrap}
+.co-row{display:flex;justify-content:space-between;font-size:12.5px;color:#9CB6A6;padding:4px 0}
+.co-row b{color:#F7EBD9;font-weight:600}
+.co-row.big{border-top:1px solid rgba(227,185,100,.26);margin-top:8px;padding-top:12px;align-items:baseline}
+.co-row.big span{font-size:12px}
+.co-row.big b{font-family:Georgia,serif;font-size:26px;font-weight:400;color:#F5DDA8}
+.co-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0 6px}
+.co-form .full{grid-column:1/-1}
+.co-form label{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8FA79A;margin-bottom:5px}
+.co-form input,.co-form select,.co-form textarea{width:100%;padding:10px 11px;border-radius:9px;font-size:12.5px;
+background:rgba(4,16,11,.6);border:1px solid rgba(247,235,217,.16);color:#F7EBD9;font-family:inherit;outline:none}
+.co-form input:focus,.co-form select:focus,.co-form textarea:focus{border-color:rgba(227,185,100,.6)}
+.co-form textarea{resize:vertical;min-height:52px}
+.co-go{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:14px;padding:13px 16px;
+border-radius:12px;font-weight:800;font-size:13px;color:#12352A;background:linear-gradient(140deg,#F3D9A2,#D2A056)}
+.co-go[disabled]{opacity:.6}
+.co-ghost{display:flex;align-items:center;justify-content:center;width:100%;margin-top:9px;padding:12px 16px;border-radius:12px;
+font-size:12.5px;color:#F5DDA8;border:1px solid rgba(227,185,100,.45);background:rgba(227,185,100,.06)}
+.co-err{margin-top:10px;font-size:12px;color:#FFB4A8;min-height:16px;line-height:1.5}
+.co-pay{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:13px;border-radius:12px;
+border:1px solid rgba(227,185,100,.3);background:rgba(227,185,100,.07)}
+.co-pay .pp{font-weight:900;font-style:italic;font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#F5DDA8;white-space:nowrap}
+.co-pay .amt{font-family:Georgia,serif;font-size:20px;color:#F5DDA8}
+.co-no{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.06em;
+color:#F5DDA8;border:1px dashed rgba(227,185,100,.5);border-radius:8px;padding:5px 10px;margin-top:4px}
+.co-tip{margin-top:12px;padding:11px 13px;border-radius:10px;border-left:2px solid #E3B964;
+background:rgba(227,185,100,.08);font-size:11.5px;line-height:1.6;color:#E6DAC6}
+/* track */
+.tk input{width:100%;padding:10px 11px;border-radius:9px;font-size:12.5px;background:rgba(4,16,11,.6);
+border:1px solid rgba(247,235,217,.16);color:#F7EBD9;outline:none;margin-bottom:9px}
+.tk-res{margin-top:14px;font-size:12.5px;line-height:1.7;color:#E6DAC6}
+.tk-res .st{display:inline-block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;
+border-radius:999px;border:1px solid rgba(227,185,100,.5);color:#F5DDA8;margin-bottom:8px}
+.tk-res a{color:#F5DDA8}
+@media(max-width:560px){.co-form{grid-template-columns:1fr}}
 @media(max-width:1000px){.sv-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:760px){
 .sv-grid{grid-template-columns:repeat(2,1fr);gap:12px}
@@ -811,9 +867,72 @@ color:#E3B964;font-weight:800;transition:color .3s}
 <div id="svList"></div>
 <div class="li-sum"><span>Order total</span><b id="svLSum">$0.00</b></div>
 <div class="li-hint" id="svLHint"></div>
-<a class="svm-go" id="svLGo" href="#gifts" style="margin-top:14px;text-decoration:none">Choose your gift <span>→</span></a>
+<button class="svm-go" id="svLGo" style="margin-top:14px">Checkout <span>→</span></button>
+<a href="#gifts" style="display:block;text-align:center;margin-top:10px;font-size:11.5px;color:#9CB6A6;text-decoration:none">Or browse the gift pools first</a>
 </div>
 </div></div>
+<div class="co" id="co">
+<div class="co-card" role="dialog" aria-modal="true">
+<button class="co-x" id="coX" aria-label="Close">✕</button>
+<div class="co-lab">Checkout</div>
+<div class="co-ttl" id="coTtl">Your order</div>
+<div class="co-sub" id="coShipNote">Free worldwide shipping · Dispatched within 2–4 business days</div>
+
+<div id="coStep1">
+<div class="co-items" id="coItems"></div>
+<div class="co-row"><span>Subtotal</span><b id="coSub">$0.00</b></div>
+<div class="co-row"><span>Shipping</span><b>Free</b></div>
+<div class="co-row big"><span>Total</span><b id="coTotal">$0.00</b></div>
+<div class="co-form">
+<div><label>Full name</label><input id="coName" autocomplete="name" placeholder="Jane Doe"></div>
+<div><label>Email</label><input id="coMail" autocomplete="email" placeholder="you@email.com"></div>
+<div><label>Phone</label><input id="coPhone" autocomplete="tel" placeholder="+1 555 000 1234"></div>
+<div><label>Country</label><select id="coCountry"></select></div>
+<div class="full"><label>Address</label><input id="coAddr" autocomplete="street-address" placeholder="Street and number"></div>
+<div class="full"><label>Apartment, suite (optional)</label><input id="coAddr2" placeholder="Apt, suite, unit"></div>
+<div><label>City</label><input id="coCity" autocomplete="address-level2"></div>
+<div><label>State / Province</label><input id="coState" autocomplete="address-level1"></div>
+<div><label>ZIP / Postal code</label><input id="coZip" autocomplete="postal-code"></div>
+<div><label>Note (optional)</label><input id="coNoteP" placeholder="Gift note or request"></div>
+</div>
+<button class="co-go" id="coSubmit"><span>Continue to payment</span><span>→</span></button>
+<div class="co-err" id="coErr"></div>
+</div>
+
+<div id="coStep2" style="display:none">
+<div class="co-row" style="padding-top:2px"><span>Order number</span></div>
+<div class="co-no" id="coNo">—</div>
+<div class="co-pay"><span class="pp">PayPal</span><span class="amt" id="coPayAmt">$0.00</span></div>
+<button class="co-go" id="coPayBtn" style="margin-top:12px"><span>Pay with PayPal</span><span>↗</span></button>
+<button class="co-ghost" id="coPaidBtn">I've already paid</button>
+<div class="co-tip" id="coPayTip"></div>
+<div class="co-err" id="coErr2"></div>
+</div>
+
+<div id="coStep3" style="display:none">
+<div class="co-sub" style="margin-bottom:6px">Thanks! Your order is in. We will confirm the payment and ship it out.</div>
+<div class="co-row"><span>Order number</span><b id="coNo2">—</b></div>
+<div class="co-row"><span>Total</span><b id="coTotal2">—</b></div>
+<div class="co-tip" id="coDoneTip"></div>
+<button class="co-go" id="coDoneBtn" style="margin-top:16px"><span>Keep shopping</span><span>→</span></button>
+</div>
+</div>
+</div>
+
+<div class="co tk" id="tk">
+<div class="co-card" style="width:min(420px,100%)" role="dialog" aria-modal="true">
+<button class="co-x" id="tkX" aria-label="Close">✕</button>
+<div class="co-lab">Track order</div>
+<div class="co-ttl">Where is my parcel</div>
+<div class="co-sub">Enter the order number we sent you. Email is optional but helps us match it.</div>
+<input id="tkNo" placeholder="Order number, e.g. SV-7K3M9Q">
+<input id="tkMail" placeholder="Email (optional)">
+<button class="co-go" id="tkGo"><span>Check status</span><span>→</span></button>
+<div class="co-err" id="tkErr"></div>
+<div class="tk-res" id="tkRes"></div>
+</div>
+</div>
+
 <script>
 (function(){
 var D='\u0024';
@@ -955,6 +1074,177 @@ document.getElementById('svOpen').click();
 });
 document.getElementById('svLX').onclick=function(){document.getElementById('svL').classList.remove('on');};
 document.getElementById('svL').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on');});
+document.getElementById('svLGo').onclick=function(){
+document.getElementById('svL').classList.remove('on');
+openCheckout();
+};
+[].forEach.call(document.querySelectorAll('.nav-track'),function(a){
+a.addEventListener('click',function(e){e.preventDefault();openTrack();});
+});
+
+/* ---------- 结账与支付 ---------- */
+var API=(window.SV_CATALOG||'').replace(/\/+$/,'');
+var SHIP_NOTE='Free worldwide shipping · Dispatched within 2–4 business days';
+var PAY_NOTE='Payments are processed by PayPal.';
+var coOrder=null, coBusy=false;
+var COUNTRIES=['United States','United Kingdom','Canada','Australia','New Zealand','Ireland','Germany','France','Netherlands','Belgium','Spain','Italy','Portugal','Switzerland','Austria','Sweden','Norway','Denmark','Finland','Poland','Czechia','Greece','Turkey','Israel','United Arab Emirates','Saudi Arabia','Mexico','Brazil','Chile','Argentina','Japan','South Korea','Singapore','Malaysia','Thailand','Vietnam','Philippines','Indonesia','India','South Africa','China','Hong Kong SAR','Taiwan, China','Other'];
+
+(function(){
+var sel=document.getElementById('coCountry');
+sel.innerHTML=COUNTRIES.map(function(c){return '<option>'+c+'</option>';}).join('');
+})();
+
+if(API){
+fetch(API+'/api/settings',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+if(!d||!d.settings)return;
+if(d.settings.ship_note){SHIP_NOTE=d.settings.ship_note;document.getElementById('coShipNote').textContent=SHIP_NOTE;}
+if(d.settings.pay_note){PAY_NOTE=d.settings.pay_note;}
+if(d.settings.support_email){window.__svMail=d.settings.support_email;}
+})['catch'](function(){});
+}
+
+function coShow(id){
+['coStep1','coStep2','coStep3'].forEach(function(k){document.getElementById(k).style.display=k===id?'':'none';});
+}
+function openCheckout(){
+var keys=Object.keys(cart);
+if(!keys.length){toast('Your list is empty');return;}
+document.getElementById('coItems').innerHTML=keys.map(function(k){
+var p=byId(k);if(!p)return '';
+return '<div class="co-it"><div class="ph">'+(p.img?'<img src="'+p.img+'" alt="">':'<b>'+p.ab+'</b>')+'</div>'
++'<div class="nm">'+p.n+'<div style="color:#9CB6A6;font-size:11.5px">Qty '+cart[k]+'</div></div>'
++'<div class="pr">'+money(p.p*cart[k])+'</div></div>';
+}).join('');
+var v=total();
+document.getElementById('coSub').textContent=money(v);
+document.getElementById('coTotal').textContent=money(v);
+document.getElementById('coErr').textContent='';
+coShow('coStep1');
+document.getElementById('co').classList.add('on');
+document.body.style.overflow='hidden';
+}
+function closeCheckout(){
+document.getElementById('co').classList.remove('on');
+document.body.style.overflow='';
+}
+document.getElementById('coX').onclick=closeCheckout;
+document.getElementById('co').addEventListener('click',function(e){if(e.target===this)closeCheckout();});
+
+function coVal(id){return (document.getElementById(id).value||'').trim();}
+document.getElementById('coSubmit').onclick=function(){
+if(coBusy)return;
+var err=document.getElementById('coErr');
+err.textContent='';
+var body={
+name:coVal('coName'),email:coVal('coMail'),phone:coVal('coPhone'),
+addr:coVal('coAddr'),addr2:coVal('coAddr2'),city:coVal('coCity'),
+state:coVal('coState'),zip:coVal('coZip'),country:coVal('coCountry'),
+note:coVal('coNoteP'),
+items:Object.keys(cart).map(function(k){return {id:k,q:cart[k]};})
+};
+if(!body.name||!body.email||!body.addr||!body.city){err.textContent='Please fill name, email, address and city.';return;}
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email)){err.textContent='That email does not look right.';return;}
+if(!API){err.textContent='Checkout is not connected yet — the store backend address is missing.';return;}
+coBusy=true;
+var btn=this;btn.disabled=true;btn.firstChild.textContent='Creating order…';
+fetch(API+'/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
+.then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d&&d.error)||'Order failed');return d;});})
+.then(function(d){
+coOrder=d;
+document.getElementById('coNo').textContent=d.order.id;
+document.getElementById('coPayAmt').textContent=money(d.order.total);
+var tip=document.getElementById('coPayTip');
+var pay=d.pay||{mode:'none'};
+if(pay.mode==='me'){
+tip.innerHTML=PAY_NOTE+'<br>Please add order number <b>'+d.order.id+'</b> in the PayPal note.';
+document.getElementById('coPayBtn').style.display='';
+}else if(pay.mode==='biz'){
+tip.innerHTML=PAY_NOTE+'<br>Order number <b>'+d.order.id+'</b> is attached automatically.';
+document.getElementById('coPayBtn').style.display='';
+}else{
+tip.innerHTML='Online payment is being set up on our side. Please contact us with order number <b>'+d.order.id+'</b> and we will send a payment link.';
+document.getElementById('coPayBtn').style.display='none';
+}
+document.getElementById('coErr2').textContent='';
+coShow('coStep2');
+})['catch'](function(e){
+err.textContent=e.message||'Something went wrong, please retry.';
+})['finally'](function(){
+coBusy=false;btn.disabled=false;btn.firstChild.textContent='Continue to payment';
+});
+};
+
+document.getElementById('coPayBtn').onclick=function(){
+if(!coOrder)return;
+var pay=coOrder.pay||{};
+if(pay.mode==='me'&&pay.url){
+window.open(pay.url,'_blank');
+}else if(pay.mode==='biz'&&pay.business){
+/* 标准收款表单，custom 带上订单号，方便在 PayPal 后台对账 */
+var f=document.createElement('form');
+f.method='POST';f.action='https://www.paypal.com/cgi-bin/webscr';f.target='_blank';
+var fields={cmd:'_xclick',business:pay.business,item_name:pay.item,amount:pay.amount,
+currency_code:'USD',custom:pay.custom,no_shipping:'2',no_note:'0',charset:'utf-8'};
+for(var k in fields){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=fields[k];f.appendChild(i);}
+document.body.appendChild(f);f.submit();document.body.removeChild(f);
+}
+};
+
+document.getElementById('coPaidBtn').onclick=function(){
+if(!coOrder)return;
+var b=this;b.disabled=true;b.textContent='Saving…';
+fetch(API+'/api/orders/'+encodeURIComponent(coOrder.order.id)+'/claim',{method:'POST'})
+.then(function(r){return r.json();})
+.then(function(){
+document.getElementById('coNo2').textContent=coOrder.order.id;
+document.getElementById('coTotal2').textContent=money(coOrder.order.total);
+var tip='We will confirm your payment within 24 hours and ship in 2–4 business days.'+
+'<br>Keep your order number <b>'+coOrder.order.id+'</b> — you can check the status any time under <b>Track order</b>.';
+if(window.__svMail){tip+='<br>Questions? '+window.__svMail;}
+document.getElementById('coDoneTip').innerHTML=tip;
+cart={};save();
+if(typeof render==='function'){render();sync();}
+coShow('coStep3');
+})['catch'](function(){b.disabled=false;b.textContent="I've already paid";});
+};
+
+document.getElementById('coDoneBtn').onclick=function(){
+closeCheckout();
+if(typeof render==='function'){render();sync();}
+location.hash='#shop';
+};
+
+/* ---------- 查单 ---------- */
+function openTrack(){
+document.getElementById('tkRes').innerHTML='';
+document.getElementById('tkErr').textContent='';
+document.getElementById('tk').classList.add('on');
+document.getElementById('tkNo').focus();
+}
+document.getElementById('tkX').onclick=function(){document.getElementById('tk').classList.remove('on');};
+document.getElementById('tk').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on');});
+document.getElementById('tkGo').onclick=function(){
+var no=document.getElementById('tkNo').value.trim();
+var mail=document.getElementById('tkMail').value.trim();
+var box=document.getElementById('tkRes'),err=document.getElementById('tkErr');
+err.textContent='';box.innerHTML='';
+if(!no){err.textContent='Please enter your order number.';return;}
+fetch(API+'/api/track?no='+encodeURIComponent(no)+(mail?'&email='+encodeURIComponent(mail):''),{cache:'no-store'})
+.then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d&&d.error)||'Not found');return d;});})
+.then(function(d){
+var o=d.order;
+var map={pending:'Awaiting payment',claimed:'Payment submitted',paid:'Payment confirmed',shipped:'Shipped',done:'Completed',cancelled:'Cancelled'};
+var h='<span class="st">'+(map[o.status]||o.status)+'</span>';
+h+='<div>Order <b>'+o.id+'</b> · '+money(o.total)+'</div>';
+if(o.shipped_at||o.tracking){
+h+='<div style="margin-top:6px">Carrier: '+(o.carrier||'—')+'<br>Tracking: <b>'+(o.tracking||'—')+'</b></div>';
+if(o.tracking){h+='<div style="margin-top:6px"><a href="https://t.17track.net/en#nums='+encodeURIComponent(o.tracking)+'" target="_blank" rel="noopener">Track on 17TRACK ↗</a></div>';}
+}else{
+h+='<div style="margin-top:6px;color:#9CB6A6">No tracking number yet. We add it as soon as the parcel leaves the warehouse.</div>';
+}
+box.innerHTML=h;
+})['catch'](function(e){err.textContent=e.message==='Not found'?'We could not find that order number.':(e.message||'Lookup failed');});
+};
 
 function route(){
 var h=(location.hash||'').replace('#','');
