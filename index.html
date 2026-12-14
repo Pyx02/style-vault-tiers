@@ -281,6 +281,7 @@ background:var(--redL);margin-right:7px;vertical-align:1px;box-shadow:0 0 8px rg
 <div class="s-price" id="shPrice">$30</div>
 <div class="s-name" id="shName">Everyday Picks</div>
 <div class="s-desc" id="shDesc"></div>
+<div id="shGifts" style="display:none"></div>
 <div class="s-note" id="shNote"></div>
 <button class="k-btn" id="shGo"><span>Open Gift Pool</span><span class="arw">↗</span></button>
 </div>
@@ -344,6 +345,7 @@ fetch(api.replace(/\/+$/,'') + '/api/gifts', {cache:'no-store'})
    if(!d || !Array.isArray(d.gifts) || !d.gifts.length) return;
    var byTier = {};
    d.gifts.forEach(function(g){ if(g.off) return; (byTier[g.tier] = byTier[g.tier] || []).push(g); });
+   window.SV_GIFTS = byTier;
    Object.keys(byTier).forEach(function(k){
      var card = grid.children[Number(k)];
      if(!card) return;
@@ -365,12 +367,28 @@ if(!b) return;
 openSh(parseInt(b.getAttribute('data-i'),10));
 });
 var sh = document.getElementById('sh');
+function renderSheetGifts(i){
+var box = document.getElementById('shGifts');
+if(!box) return;
+var arr = (window.SV_GIFTS && window.SV_GIFTS[i]) || [];
+if(!arr.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
+box.style.display = 'grid';
+box.style.gridTemplateColumns = 'repeat(3,1fr)';
+box.style.gap = '8px';
+box.style.margin = '13px 0 4px';
+box.innerHTML = arr.slice(0,9).map(function(g){
+return '<a href="'+g.img+'" target="_blank" rel="noopener" title="'+g.n+'" style="display:block;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid rgba(227,185,100,.25);background:#0A2118">'
++'<img src="'+g.img+'" alt="'+g.n+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">'
++'</a>';
+}).join('');
+}
 function openSh(i){
 var t = TIERS[i];
 document.getElementById('shLab').textContent = t.lab.toUpperCase();
 document.getElementById('shPrice').textContent = D + t.gift + '+';
 document.getElementById('shName').textContent = t.name;
 document.getElementById('shDesc').textContent = 'Spend ' + D + t.min + '-' + D + t.max + ' on your order, then pick any item valued from ' + D + t.gift + ' upward in this pool.';
+renderSheetGifts(i);
 
 var go = document.getElementById('shGo');
 var note = document.getElementById('shNote');
