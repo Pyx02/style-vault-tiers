@@ -102,6 +102,35 @@ border:1px solid rgba(227,185,100,.28);background:rgba(227,185,100,.07)}
 .ft a{color:var(--gold);text-decoration:none}
 .ft a:hover{text-decoration:underline}.sh{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;
 background:rgba(3,10,7,.74);backdrop-filter:blur(9px);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s}
+/* 礼品池内页 */
+.pg{position:fixed;inset:0;z-index:90;background:
+radial-gradient(120% 80% at 50% -10%,#123528 0%,#0A2118 45%,#050F0A 100%);
+color:var(--cream);overflow-y:auto;display:none}
+.pg.on{display:block;animation:pgIn .34s ease both}
+@keyframes pgIn{from{opacity:0}to{opacity:1}}
+.pg-hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:16px 22px;
+background:rgba(6,20,14,.86);backdrop-filter:blur(12px);border-bottom:1px solid rgba(227,185,100,.18)}
+.pg-back{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;
+border:1px solid rgba(247,235,217,.18);color:var(--cream);background:transparent;font-size:12.5px;transition:.2s}
+.pg-back:hover{border-color:rgba(227,185,100,.6);background:rgba(227,185,100,.08)}
+.pg-ttl{flex:1;min-width:0}
+.pg-lab{font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.pg-nm{font-family:var(--serif);font-size:19px;color:var(--gold2);line-height:1.2;margin-top:2px}
+.pg-x{width:34px;height:34px;border-radius:50%;border:1px solid rgba(247,235,217,.16);
+display:grid;place-items:center;color:var(--muted);font-size:15px}
+.pg-x:hover{color:var(--cream);border-color:rgba(227,185,100,.5)}
+.pg-sub{max-width:1180px;margin:0 auto;padding:22px 22px 6px;font-size:13px;color:var(--muted);line-height:1.6}
+.pg-sub b{color:var(--gold2);font-weight:600}
+.pg-grid{max-width:1180px;margin:0 auto;padding:14px 22px 70px;
+display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pg-card{border-radius:14px;overflow:hidden;border:1px solid rgba(227,185,100,.2);background:#0A2118;transition:.22s}
+.pg-card:hover{transform:translateY(-3px);border-color:rgba(227,185,100,.55);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.pg-card a{display:block;aspect-ratio:3/4;overflow:hidden;background:#08190F}
+.pg-card img{width:100%;height:100%;object-fit:cover;display:block}
+.pg-cap{padding:9px 11px;font-size:12px;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 20px;font-size:13px}
+@media(max-width:900px){.pg-grid{grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 14px 60px}.pg-sub{padding:16px 14px 4px}}
+@media(max-width:560px){.pg-grid{grid-template-columns:repeat(2,1fr)}}
 .sh.on{opacity:1;visibility:visible;transition:opacity .28s ease,visibility 0s linear 0s}
 .sheet{position:relative;width:min(440px,100%);border-radius:20px;padding:26px 24px 24px;
 border:1px solid rgba(227,185,100,.35);background:linear-gradient(168deg,#123528,#081A12);
@@ -274,6 +303,15 @@ background:var(--redL);margin-right:7px;vertical-align:1px;box-shadow:0 0 8px rg
 </div>
 </div>
 </footer>
+<div class="pg" id="pg" aria-hidden="true">
+<div class="pg-hd">
+<button class="pg-back" id="pgBack">← Back to pools</button>
+<div class="pg-ttl"><div class="pg-lab" id="pgLab">Pool 01</div><div class="pg-nm" id="pgNm">Gift Pool</div></div>
+<button class="pg-x" id="pgX" aria-label="Close">✕</button>
+</div>
+<div class="pg-sub" id="pgSub"></div>
+<div class="pg-grid" id="pgGrid"></div>
+</div>
 <div class="sh" id="sh">
 <div class="sheet" role="dialog" aria-modal="true">
 <button class="x" id="shX" aria-label="Close">✕</button>
@@ -350,7 +388,7 @@ fetch(api.replace(/\/+$/,'') + '/api/gifts', {cache:'no-store'})
      var card = grid.children[Number(k)];
      if(!card) return;
      var box = document.createElement('div');
-     box.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px';
+     box.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px;cursor:pointer';
      box.innerHTML = byTier[k].slice(0,8).map(function(g){
        return '<a href="'+g.img+'" target="_blank" rel="noopener" title="'+g.n+'" style="display:block;aspect-ratio:1;border-radius:9px;overflow:hidden;border:1px solid rgba(227,185,100,.26);background:#0A2118">'
          +'<img src="'+g.img+'" alt="'+g.n+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">'
@@ -358,13 +396,16 @@ fetch(api.replace(/\/+$/,'') + '/api/gifts', {cache:'no-store'})
      }).join('');
      var btn = card.querySelector('.go');
      if(btn) card.insertBefore(box, btn); else card.appendChild(box);
+     box.addEventListener('click', function(e){ e.preventDefault(); openPool(Number(k)); });
    });
  })['catch'](function(){});
 })();
 grid.addEventListener('click', function(e){
 var b = e.target.closest('.go');
 if(!b) return;
-openSh(parseInt(b.getAttribute('data-i'),10));
+var i = parseInt(b.getAttribute('data-i'),10);
+var t = TIERS[i];
+if(t && !t.url){ openPool(i); }else{ openSh(i); }
 });
 var sh = document.getElementById('sh');
 function renderSheetGifts(i){
@@ -393,9 +434,10 @@ renderSheetGifts(i);
 var go = document.getElementById('shGo');
 var note = document.getElementById('shNote');
 if(!t.url){
-note.innerHTML = 'The ' + D + t.gift + ' gift pool is updated daily.';
-go.innerHTML = '<span>Gift Pool</span><span class="badge">' + D + t.gift + '+</span>';
-go.onclick = function(){ toast('Gift pool is updated daily — the new link opens soon'); };
+var cnt = ((window.SV_GIFTS && window.SV_GIFTS[i]) || []).length;
+note.innerHTML = 'Tap below to open this pool and browse every gift inside.';
+go.innerHTML = '<span>Browse Gift Pool</span><span class="badge">' + (cnt ? cnt + ' items' : D + t.gift + '+') + '</span>';
+go.onclick = function(){ closeSh(); openPool(i); };
 }else if(t.pw){
 note.innerHTML = 'Password <b>' + t.pw + '</b> is copied when you tap the button. Paste it on Yupoo to unlock.';
 go.innerHTML = '<span>Gift Pool</span><span class="badge">PW: ' + t.pw + '</span>';
@@ -419,9 +461,50 @@ ta.value = s; document.body.appendChild(ta); ta.select();
 try{ document.execCommand('copy'); }catch(e){}
 document.body.removeChild(ta);
 }
+/* —— 礼品池内页 —— */
+var pg = document.getElementById('pg');
+function openPool(i){
+var t = TIERS[i];
+document.getElementById('pgLab').textContent = t.lab.toUpperCase();
+document.getElementById('pgNm').textContent = t.name;
+var arr = (window.SV_GIFTS && window.SV_GIFTS[i]) || [];
+document.getElementById('pgSub').innerHTML =
+  'Spend <b>' + D + t.min + '–' + D + t.max + '</b> on your order, then pick any item valued from '
+  + '<b>' + D + t.gift + '+</b> in this pool.'
+  + '<br>Manufacturer-direct · Ships worldwide · Restocked daily.'
+  + (arr.length ? '　<b>' + arr.length + '</b> items inside.' : '')
+  + (t.list && t.list.length ? '<br><span style="color:#8FA79A">Inside: ' + t.list.join(' · ') + '</span>' : '');
+var g = document.getElementById('pgGrid');
+if(!arr.length){
+  g.innerHTML = '<div class="pg-empty">This pool is being restocked — please check back shortly.</div>';
+}else{
+  g.innerHTML = arr.map(function(x){
+    var nm = String(x.n || '').trim();
+    if(!nm){ nm = 'Pool ' + (i + 1) + ' gift'; }
+    else if(/^[0-9]+$/.test(nm)){ nm = 'Gift ' + (nm.length < 2 ? '0' + nm : nm); }
+    return '<div class="pg-card"><a href="' + x.img + '" target="_blank" rel="noopener">'
+      + '<img src="' + x.img + '" alt="' + nm + '" loading="lazy"></a>'
+      + '<div class="pg-cap">' + nm + '</div></div>';
+  }).join('');
+}
+pg.classList.add('on');
+pg.setAttribute('aria-hidden', 'false');
+pg.scrollTop = 0;
+document.body.style.overflow = 'hidden';
+}
+function closePool(){
+pg.classList.remove('on');
+pg.setAttribute('aria-hidden', 'true');
+document.body.style.overflow = '';
+}
+document.getElementById('pgX').addEventListener('click', closePool);
+document.getElementById('pgBack').addEventListener('click', closePool);
 document.getElementById('shX').addEventListener('click', closeSh);
 sh.addEventListener('click', function(e){ if(e.target === sh) closeSh(); });
-document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSh(); });
+document.addEventListener('keydown', function(e){
+if(e.key !== 'Escape') return;
+if(pg && pg.classList.contains('on')) closePool(); else closeSh();
+});
 (function(){
 var snow = document.getElementById('snow');
 for(var i=0;i<64;i++){
