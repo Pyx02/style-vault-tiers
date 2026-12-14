@@ -846,6 +846,23 @@ if(sl){var c2=sl.cloneNode(true); c2.classList.add('sv-sleigh'); c2.removeAttrib
 })();
 window.addEventListener('hashchange',route);
 render();route();
+/* live catalog: prefer data/products.json (same folder), fall back to inline list on file:// */
+(function(){
+function apply(d){
+if(!d||!Array.isArray(d.products))return;
+var list=d.products.filter(function(p){return p&&p.off!==true;}).map(function(p){
+return {id:String(p.id),n:p.n||'Untitled',p:Number(p.p)||0,c:p.c||'clothing',ab:(p.ab||(p.n||'?').slice(0,2)).toUpperCase(),d:p.d||'',img:p.img||''};
+});
+if(!list.length)return;
+PRODUCTS=list;render();if(typeof sync==='function')sync();
+}
+function fromLocal(){try{fetch('data/products.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(apply)['catch'](function(){});}catch(e){}}
+var CATALOG_API='https://twilight-wind-1f14.2403582459.workers.dev';/* 团队后台地址 */
+if(CATALOG_API){
+var base=CATALOG_API.replace(/\/+$/,'');
+fetch(base+'/api/products').then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.products&&d.products.length)apply(d);else fromLocal();})['catch'](fromLocal);
+}else{fromLocal();}
+})();
 })();
 </script>
 
