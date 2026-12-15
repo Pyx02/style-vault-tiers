@@ -746,6 +746,10 @@ border:1px solid rgba(227,185,100,.3);background:rgba(227,185,100,.07)}
 .co-pay .amt{font-family:Georgia,serif;font-size:20px;color:#F5DDA8}
 .co-no{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.06em;
 color:#F5DDA8;border:1px dashed rgba(227,185,100,.5);border-radius:8px;padding:5px 10px;margin-top:4px}
+.co-cp{flex:none;background:none;border:1px solid rgba(227,185,100,.45);color:#E3B964;border-radius:8px;
+padding:6px 10px;font:inherit;font-size:11px;letter-spacing:.04em;cursor:pointer;margin-top:4px}
+.co-cp:hover{background:rgba(227,185,100,.12)}
+.co-cp.ok{border-color:rgba(140,200,160,.6);color:#9ED8B4}
 .co-tip{margin-top:12px;padding:11px 13px;border-radius:10px;border-left:2px solid #E3B964;
 background:rgba(227,185,100,.08);font-size:11.5px;line-height:1.6;color:#E6DAC6}
 /* track */
@@ -901,7 +905,10 @@ color:#E3B964;font-weight:800;transition:color .3s}
 
 <div id="coStep2" style="display:none">
 <div class="co-row" style="padding-top:2px"><span>Order number</span></div>
-<div class="co-no" id="coNo">—</div>
+<div style="display:flex;align-items:center;gap:8px">
+<div class="co-no" id="coNo" style="flex:1">—</div>
+<button type="button" id="coCp1" class="co-cp">Copy</button>
+</div>
 <div class="co-pay"><span class="pp">PayPal</span><span class="amt" id="coPayAmt">$0.00</span></div>
 <button class="co-go" id="coPayBtn" style="margin-top:12px"><span>Pay with PayPal</span><span>↗</span></button>
 <button class="co-ghost" id="coPaidBtn">I've already paid</button>
@@ -911,7 +918,7 @@ color:#E3B964;font-weight:800;transition:color .3s}
 
 <div id="coStep3" style="display:none">
 <div class="co-sub" style="margin-bottom:6px">Thanks! Your order is in. We will confirm the payment and ship it out.</div>
-<div class="co-row"><span>Order number</span><b id="coNo2">—</b></div>
+<div class="co-row"><span>Order number</span><span style="display:flex;align-items:center;gap:8px"><b id="coNo2">—</b><button type="button" id="coCp2" class="co-cp">Copy</button></span></div>
 <div class="co-row"><span>Total</span><b id="coTotal2">—</b></div>
 <div class="co-tip" id="coDoneTip"></div>
 <button class="co-go" id="coDoneBtn" style="margin-top:16px"><span>Keep shopping</span><span>→</span></button>
@@ -1106,6 +1113,32 @@ if(d.settings.support_email){window.__svMail=d.settings.support_email;}
 function coShow(id){
 ['coStep1','coStep2','coStep3'].forEach(function(k){document.getElementById(k).style.display=k===id?'':'none';});
 }
+function coRemember(no){
+if(!no)return;
+try{localStorage.setItem('sv_last_order',no);}catch(e){}
+}
+function coCopyFallback(txt,done){
+var ta=document.createElement('textarea');
+ta.value=txt;ta.style.position='fixed';ta.style.top='0';ta.style.opacity='0';
+document.body.appendChild(ta);ta.select();
+try{document.execCommand('copy');done();}catch(e){}
+document.body.removeChild(ta);
+}
+function coCopyId(txt,btn){
+txt=(txt||'').trim();
+if(!txt||txt==='—')return;
+var done=function(){
+btn.textContent='Copied';btn.classList.add('ok');
+setTimeout(function(){btn.textContent='Copy';btn.classList.remove('ok');},1600);
+};
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(txt).then(done)['catch'](function(){coCopyFallback(txt,done);});
+}else{
+coCopyFallback(txt,done);
+}
+}
+document.getElementById('coCp1').onclick=function(){coCopyId(document.getElementById('coNo').textContent,this);};
+document.getElementById('coCp2').onclick=function(){coCopyId(document.getElementById('coNo2').textContent,this);};
 function openCheckout(){
 var keys=Object.keys(cart);
 if(!keys.length){toast('Your list is empty');return;}
@@ -1152,6 +1185,7 @@ fetch(API+'/api/orders',{method:'POST',headers:{'content-type':'application/json
 .then(function(d){
 coOrder=d;
 document.getElementById('coNo').textContent=d.order.id;
+coRemember(d.order.id);
 document.getElementById('coPayAmt').textContent=money(d.order.total);
 var tip=document.getElementById('coPayTip');
 var pay=d.pay||{mode:'none'};
@@ -1198,6 +1232,7 @@ document.body.appendChild(f);f.submit();document.body.removeChild(f);
 
 function coDone(no,total){
 document.getElementById('coNo2').textContent=no;
+coRemember(no);
 document.getElementById('coTotal2').textContent=total?money(total):'';
 var tip='Payment received — thank you. We ship in 2–4 business days.'+
 '<br>Keep your order number <b>'+no+'</b> — you can check the status any time under <b>Track order</b>.';
@@ -1255,6 +1290,7 @@ return;
 if(pp==='return'&&no){
 coOrder={order:{id:no,total:0},pay:{mode:'api'}};
 document.getElementById('coNo').textContent=no;
+coRemember(no);
 document.getElementById('coPayAmt').textContent='';
 document.getElementById('coErr2').textContent='';
 document.getElementById('coPayBtn').style.display='none';
@@ -1263,19 +1299,30 @@ document.getElementById('coPayTip').innerHTML='Confirming your payment with PayP
 coShow('coStep2');
 document.getElementById('co').classList.add('on');
 document.body.style.overflow='hidden';
+var tries=0;
+function coTryCapture(){
+tries++;
 fetch(API+'/api/paypal/capture',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({no:no,pp:tok})})
 .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d&&d.error)||'Capture failed');return d;});})
 .then(function(d){
 if(d&&d.paid){coDone(no,d.total||0);return;}
+if(tries<3){
+document.getElementById('coPayTip').innerHTML='Confirming your payment with PayPal… (attempt '+tries+'/3)';
+setTimeout(coTryCapture,4000);
+return;
+}
 document.getElementById('coPayTip').innerHTML='We could not confirm the payment automatically.';
 document.getElementById('coErr2').textContent='If you have just finished paying, press "I\'ve already paid" in a few seconds. Otherwise contact us with order '+no+'.';
 document.getElementById('coPaidBtn').style.display='';
 })
 ['catch'](function(e){
+if(tries<3){setTimeout(coTryCapture,4000);return;}
 document.getElementById('coPayTip').innerHTML='We could not confirm the payment automatically.';
 document.getElementById('coErr2').textContent=(e.message||'Connection problem')+' — press "I\'ve already paid" to check again, or contact us with order '+no+'.';
 document.getElementById('coPaidBtn').style.display='';
 });
+}
+coTryCapture();
 }
 })();
 
@@ -1283,8 +1330,12 @@ document.getElementById('coPaidBtn').style.display='';
 function openTrack(){
 document.getElementById('tkRes').innerHTML='';
 document.getElementById('tkErr').textContent='';
+var tn=document.getElementById('tkNo');
+if(tn&&!tn.value){
+try{var last=localStorage.getItem('sv_last_order');if(last)tn.value=last;}catch(e){}
+}
 document.getElementById('tk').classList.add('on');
-document.getElementById('tkNo').focus();
+tn.focus();
 }
 document.getElementById('tkX').onclick=function(){document.getElementById('tk').classList.remove('on');};
 document.getElementById('tk').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on');});
