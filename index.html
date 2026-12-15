@@ -931,9 +931,8 @@ color:#E3B964;font-weight:800;transition:color .3s}
 <button class="co-x" id="tkX" aria-label="Close">✕</button>
 <div class="co-lab">Track order</div>
 <div class="co-ttl">Where is my parcel</div>
-<div class="co-sub">Enter the order number we sent you. Email is optional but helps us match it.</div>
-<input id="tkNo" placeholder="Order number, e.g. SV-7K3M9Q">
-<input id="tkMail" placeholder="Email (optional)">
+<div class="co-sub">Enter your order number (SV-XXXXXX) or the tracking number from your shipping email.</div>
+<input id="tkNo" placeholder="Order number or tracking number">
 <button class="co-go" id="tkGo"><span>Check status</span><span>→</span></button>
 <div class="co-err" id="tkErr"></div>
 <div class="tk-res" id="tkRes"></div>
@@ -1340,12 +1339,11 @@ tn.focus();
 document.getElementById('tkX').onclick=function(){document.getElementById('tk').classList.remove('on');};
 document.getElementById('tk').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on');});
 document.getElementById('tkGo').onclick=function(){
-var no=document.getElementById('tkNo').value.trim();
-var mail=document.getElementById('tkMail').value.trim();
+var q=document.getElementById('tkNo').value.trim();
 var box=document.getElementById('tkRes'),err=document.getElementById('tkErr');
 err.textContent='';box.innerHTML='';
-if(!no){err.textContent='Please enter your order number.';return;}
-fetch(API+'/api/track?no='+encodeURIComponent(no)+(mail?'&email='+encodeURIComponent(mail):''),{cache:'no-store'})
+if(!q){err.textContent='Please enter your order number or tracking number.';return;}
+fetch(API+'/api/track?q='+encodeURIComponent(q),{cache:'no-store'})
 .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d&&d.error)||'Not found');return d;});})
 .then(function(d){
 var o=d.order;
@@ -1359,7 +1357,10 @@ if(o.tracking){h+='<div style="margin-top:6px"><a href="https://t.17track.net/en
 h+='<div style="margin-top:6px;color:#9CB6A6">No tracking number yet. We add it as soon as the parcel leaves the warehouse.</div>';
 }
 box.innerHTML=h;
-})['catch'](function(e){err.textContent=e.message==='Not found'?'We could not find that order number.':(e.message||'Lookup failed');});
+})['catch'](function(e){
+var m=(e&&e.message)||'';
+err.textContent=(m==='Not found'||m.indexOf('没有找到')>=0)?'We could not find an order with that number. Check the order number or tracking number and try again.':(m||'Lookup failed');
+});
 };
 
 function route(){
