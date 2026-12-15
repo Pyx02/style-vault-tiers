@@ -1161,6 +1161,9 @@ document.getElementById('coPayBtn').style.display='';
 }else if(pay.mode==='biz'){
 tip.innerHTML=PAY_NOTE+'<br>Order number <b>'+d.order.id+'</b> is attached automatically.';
 document.getElementById('coPayBtn').style.display='';
+}else if(pay.mode==='api'&&pay.approveUrl){
+tip.innerHTML='You will be taken to PayPal to pay <b>'+money(d.order.total)+'</b>. Your order is confirmed automatically as soon as the payment goes through — nothing else to fill in.';
+document.getElementById('coPayBtn').style.display='';
 }else{
 tip.innerHTML='Online payment is being set up on our side. Please contact us with order number <b>'+d.order.id+'</b> and we will send a payment link.';
 document.getElementById('coPayBtn').style.display='none';
@@ -1177,7 +1180,10 @@ coBusy=false;btn.disabled=false;btn.firstChild.textContent='Continue to payment'
 document.getElementById('coPayBtn').onclick=function(){
 if(!coOrder)return;
 var pay=coOrder.pay||{};
-if(pay.mode==='me'&&pay.url){
+if(pay.mode==='api'&&pay.approveUrl){
+/* 直接跳 PayPal 收银台，付款后回到 ?pp=return&o=订单号&token=PayPal单号，自动抓单 */
+location.href=pay.approveUrl;
+}else if(pay.mode==='me'&&pay.url){
 window.open(pay.url,'_blank');
 }else if(pay.mode==='biz'&&pay.business){
 /* 标准收款表单，custom 带上订单号，方便在 PayPal 后台对账 */
@@ -1190,22 +1196,42 @@ document.body.appendChild(f);f.submit();document.body.removeChild(f);
 }
 };
 
-document.getElementById('coPaidBtn').onclick=function(){
-if(!coOrder)return;
-var b=this;b.disabled=true;b.textContent='Saving…';
-fetch(API+'/api/orders/'+encodeURIComponent(coOrder.order.id)+'/claim',{method:'POST'})
-.then(function(r){return r.json();})
-.then(function(){
-document.getElementById('coNo2').textContent=coOrder.order.id;
-document.getElementById('coTotal2').textContent=money(coOrder.order.total);
-var tip='We will confirm your payment within 24 hours and ship in 2–4 business days.'+
-'<br>Keep your order number <b>'+coOrder.order.id+'</b> — you can check the status any time under <b>Track order</b>.';
+function coDone(no,total){
+document.getElementById('coNo2').textContent=no;
+document.getElementById('coTotal2').textContent=total?money(total):'';
+var tip='Payment received — thank you. We ship in 2–4 business days.'+
+'<br>Keep your order number <b>'+no+'</b> — you can check the status any time under <b>Track order</b>.';
 if(window.__svMail){tip+='<br>Questions? '+window.__svMail;}
 document.getElementById('coDoneTip').innerHTML=tip;
 cart={};save();
 if(typeof render==='function'){render();sync();}
 coShow('coStep3');
-})['catch'](function(){b.disabled=false;b.textContent="I've already paid";});
+}
+
+document.getElementById('coPaidBtn').onclick=function(){
+if(!coOrder)return;
+var b=this;
+var err=document.getElementById('coErr2');
+err.textContent='';
+var no=coOrder.order.id,total=coOrder.order.total;
+var apiMode=((coOrder.pay||{}).mode==='api');
+b.disabled=true;b.textContent=apiMode?'Checking with PayPal…':'Saving…';
+if(apiMode){
+/* 接口模式：必须真的在 PayPal 查到已完成付款，否则不给过 */
+fetch(API+'/api/paypal/verify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({no:no})})
+.then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d&&d.error)||'Check failed');return d;});})
+.then(function(d){
+if(d&&d.paid){coDone(no,d.total||total);return;}
+err.textContent='We could not find a completed payment for this order yet. If you have just paid, wait a few seconds and press the button again — otherwise finish the payment with the button above.';
+})
+['catch'](function(e){err.textContent=e.message||'We could not reach PayPal, please retry.';})
+['finally'](function(){b.disabled=false;b.textContent="I've already paid";});
+return;
+}
+fetch(API+'/api/orders/'+encodeURIComponent(no)+'/claim',{method:'POST'})
+.then(function(r){return r.json();})
+.then(function(){coDone(no,total);})
+['catch'](function(){b.disabled=false;b.textContent="I've already paid";});
 };
 
 document.getElementById('coDoneBtn').onclick=function(){
@@ -1213,6 +1239,45 @@ closeCheckout();
 if(typeof render==='function'){render();sync();}
 location.hash='#shop';
 };
+
+/* ---------- 从 PayPal 付完回到站内：自动抓单确认 ---------- */
+(function(){
+var q=new URLSearchParams(location.search||'');
+var pp=q.get('pp');
+if(!pp)return;
+var no=(q.get('o')||'').toUpperCase(),tok=q.get('token')||'';
+try{history.replaceState(null,'',location.pathname+(location.hash||''));}catch(e){}
+if(pp==='cancel'){
+toast('Payment cancelled — your order is saved, you can pay later with the same order number.');
+setTimeout(function(){document.getElementById('tkNo').value=no;openTrack();},260);
+return;
+}
+if(pp==='return'&&no){
+coOrder={order:{id:no,total:0},pay:{mode:'api'}};
+document.getElementById('coNo').textContent=no;
+document.getElementById('coPayAmt').textContent='';
+document.getElementById('coErr2').textContent='';
+document.getElementById('coPayBtn').style.display='none';
+document.getElementById('coPaidBtn').style.display='none';
+document.getElementById('coPayTip').innerHTML='Confirming your payment with PayPal… please keep this page open for a moment.';
+coShow('coStep2');
+document.getElementById('co').classList.add('on');
+document.body.style.overflow='hidden';
+fetch(API+'/api/paypal/capture',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({no:no,pp:tok})})
+.then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d&&d.error)||'Capture failed');return d;});})
+.then(function(d){
+if(d&&d.paid){coDone(no,d.total||0);return;}
+document.getElementById('coPayTip').innerHTML='We could not confirm the payment automatically.';
+document.getElementById('coErr2').textContent='If you have just finished paying, press "I\'ve already paid" in a few seconds. Otherwise contact us with order '+no+'.';
+document.getElementById('coPaidBtn').style.display='';
+})
+['catch'](function(e){
+document.getElementById('coPayTip').innerHTML='We could not confirm the payment automatically.';
+document.getElementById('coErr2').textContent=(e.message||'Connection problem')+' — press "I\'ve already paid" to check again, or contact us with order '+no+'.';
+document.getElementById('coPaidBtn').style.display='';
+});
+}
+})();
 
 /* ---------- 查单 ---------- */
 function openTrack(){
