@@ -1466,7 +1466,17 @@ if(o.shipped_at||o.tracking){
 var nums=normTracking(o.tracking);
 var shown=nums?nums.split('\n').map(function(x){return '<b>'+x+'</b>';}).join('<br>'):'—';
 h+='<div style="margin-top:6px">Carrier: '+(o.carrier||'—')+'<br>Tracking: '+shown+'</div>';
-if(nums){h+='<div style="margin-top:6px"><a href="https://t.17track.net/en#nums='+encodeURIComponent(nums)+'" target="_blank" rel="noopener">Track on 17TRACK ↗</a></div>';}
+if(nums){
+var arr=nums.split('\n');
+if(arr.length===1){
+h+='<div style="margin-top:6px"><a href="https://t.17track.net/en#nums='+encodeURIComponent(arr[0])+'" target="_blank" rel="noopener">Track on 17TRACK ↗</a></div>';
+}else{
+// 多个号：每个号独立链接（最可靠），另附空格分隔的批量链接
+var links=arr.map(function(n,i){return '<a href="https://t.17track.net/en#nums='+encodeURIComponent(n)+'" target="_blank" rel="noopener">#'+(i+1)+' '+n+' ↗</a>';}).join('<br>');
+h+='<div style="margin-top:6px;line-height:1.9">'+links+'</div>';
+h+='<div style="margin-top:6px"><a href="https://t.17track.net/en#nums='+encodeURIComponent(arr.join(' '))+'" target="_blank" rel="noopener">Track all '+arr.length+' on 17TRACK ↗</a></div>';
+}
+}
 }else{
 h+='<div style="margin-top:6px;color:#9CB6A6">No tracking number yet. We add it as soon as the parcel leaves the warehouse.</div>';
 }
