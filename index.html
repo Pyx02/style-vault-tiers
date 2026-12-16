@@ -728,6 +728,7 @@ document.body.style.overflow = (sv && sv.classList.contains('on')) ? 'hidden' : 
 }
 document.getElementById('pgX').addEventListener('click', closePool);
 document.getElementById('pgBack').addEventListener('click', closePool);
+pg.addEventListener('click', function(e){ if(e.target === pg) closePool(); });
 document.getElementById('shX').addEventListener('click', closeSh);
 sh.addEventListener('click', function(e){ if(e.target === sh) closeSh(); });
 document.addEventListener('keydown', function(e){
@@ -984,6 +985,10 @@ background:linear-gradient(150deg,#1B4634,#0C2418);border:1px solid rgba(227,185
 .li-x{width:26px;height:26px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
 color:#9CB6A6;border:1px solid rgba(247,235,217,.16);font-size:12px}
 .li-x:hover{color:#F7EBD9;border-color:rgba(227,185,100,.5)}
+.li-gift{background:rgba(227,185,100,.07);border:1px solid rgba(227,185,100,.24);
+border-radius:11px;padding:8px 10px;margin-top:8px}
+.li-gift .li-ph{background:linear-gradient(150deg,#5A4320,#2A2010);border-color:rgba(227,185,100,.5)}
+.li-gift .li-ph b{font-size:20px}
 .li-step{display:flex;align-items:center;gap:5px;flex:0 0 auto}
 .li-step button{width:24px;height:24px;border-radius:7px;border:1px solid rgba(227,185,100,.35);color:#E3B964;font-size:15px;line-height:1;display:grid;place-items:center}
 .li-step button:hover{background:rgba(227,185,100,.14);border-color:#E3B964}
@@ -1413,15 +1418,17 @@ if(lt<0){lh.innerHTML='Add '+money(TIER_MIN[0]-v)+' more to unlock the '+D+'30 g
 else if(gOk){lh.innerHTML='You unlocked the <em>'+D+TIER_GIFT[lt]+' gift pool</em> and picked <em>'+escT(GIFT.n)+'</em>.';}
 else if(lt===3){lh.innerHTML='You have unlocked the <em>'+D+'300 gift pool</em> — pick any piece from it.';}
 else{lh.innerHTML='You have unlocked the <em>'+D+TIER_GIFT[lt]+' gift pool</em>. '+money(TIER_MIN[lt+1]-v)+' more unlocks '+D+TIER_GIFT[lt+1]+'.';}
-checkUnlock(t);
 }
 
-/* 金额跨过新档位时弹一次"去挑礼品"，已经选好对应档位的不打扰 */
-var lastTier=-2, giftPopTier=-1;
-function checkUnlock(t){
-if(lastTier===-2){lastTier=t;return;}
-if(t>lastTier&&t>=0&&!(typeof GIFT!=='undefined'&&GIFT&&GIFT.tier===t)){openGiftPop(t);}
-lastTier=t;
+/* 礼品提示只在点 Review list 时触发，加购时绝不自动弹窗。
+   每个档位只提示一次，已选对礼品或已提示过都不再打扰；随时可从底栏入口挑礼。 */
+var giftPopTier=-1, promptedTiers={};
+function maybePromptGift(t){
+if(t<0)return;
+if(typeof GIFT!=='undefined'&&GIFT&&GIFT.tier===t)return;
+if(promptedTiers[t])return;
+promptedTiers[t]=1;
+openGiftPop(t);
 }
 function openGiftPop(t){
 var pop=document.getElementById('giftPop'); if(!pop)return;
@@ -1445,29 +1452,46 @@ document.getElementById('svBar').addEventListener('click',function(e){
 if(e.target.closest('[data-giftgo]')){var t=tierOf(total());if(t>=0)goPickGift(t);}
 });
 
-document.getElementById('svOpen').onclick=function(){
+function renderList(){
 var box=document.getElementById('svList');
 var keys=Object.keys(cart);
-if(!keys.length){box.innerHTML='<div class="sv-empty" style="padding:34px 0">Your list is empty.</div>';}
-else{box.innerHTML=keys.map(function(k){
+var rows=keys.map(function(k){
 var p=byId(k); if(!p)return '';
 return '<div class="li-row"><div class="li-ph">'+(p.img?'<img src="'+p.img+'" alt="">':'<b>'+p.ab+'</b>')+'</div>'
-+'<div class="li-mid"><div class="li-n">'+p.n+'</div><div class="li-p">'+money(p.p)+' × '+cart[k]+'</div></div>'
++'<div class="li-mid"><div class="li-n">'+escT(p.n)+'</div><div class="li-p">'+money(p.p)+' × '+cart[k]+'</div></div>'
 +'<div class="li-step"><button type="button" data-dec="'+k+'" aria-label="Decrease quantity">−</button><b>'+cart[k]+'</b><button type="button" data-inc="'+k+'" aria-label="Increase quantity">+</button></div>'
 +'<button class="li-x" data-del="'+k+'">✕</button></div>';
-}).join('');}
+}).join('');
+/* 已选礼品作为一行显示，和结账页保持一致；关闭弹窗后重开也不会丢 */
+var hasG=(typeof GIFT!=='undefined'&&GIFT);
+if(hasG){
+var gok=(tierOf(total())===GIFT.tier);
+var gsub=gok?'Free gift · ships with your order'
+  :(giftShort()>0?('Add '+money(giftShort())+' more to unlock this gift'):'Your order unlocks a bigger pool — pick another gift');
+rows+='<div class="li-row li-gift"><div class="li-ph">'+(GIFT.img?'<img src="'+escT(GIFT.img)+'" alt="">':'<b>🎁</b>')+'</div>'
++'<div class="li-mid"><div class="li-n">'+escT(GIFT.n)+'</div><div class="li-p" style="color:'+(gok?'#7FD3A0':'#FFB4A8')+'">'+gsub+'</div></div>'
++'<button class="li-x" data-gremove="1" aria-label="Remove gift">✕</button></div>';
+}
+box.innerHTML=keys.length||hasG?rows:'<div class="sv-empty" style="padding:34px 0">Your list is empty.</div>';
 document.getElementById('svLSum').textContent=money(total());
 sync();
+}
+document.getElementById('svOpen').onclick=function(){
+renderList();
 document.getElementById('svL').classList.add('on');
+maybePromptGift(tierOf(total()));
 };
 document.getElementById('svList').addEventListener('click',function(e){
 var inc=e.target.closest('[data-inc]');
-if(inc){var ik=inc.getAttribute('data-inc');if(cart[ik])cart[ik]++;save();render();sync();document.getElementById('svOpen').click();return;}
+if(inc){var ik=inc.getAttribute('data-inc');if(cart[ik])cart[ik]++;save();render();sync();renderList();return;}
 var dec=e.target.closest('[data-dec]');
-if(dec){var dk=dec.getAttribute('data-dec');if(cart[dk]){cart[dk]--;if(cart[dk]<=0)delete cart[dk];}save();render();sync();document.getElementById('svOpen').click();return;}
-var d=e.target.closest('[data-del]'); if(!d)return;
-delete cart[d.getAttribute('data-del')];save();render();sync();
-document.getElementById('svOpen').click();
+if(dec){var dk=dec.getAttribute('data-dec');if(cart[dk]){cart[dk]--;if(cart[dk]<=0)delete cart[dk];}save();render();sync();renderList();return;}
+var d=e.target.closest('[data-del]');
+if(d){delete cart[d.getAttribute('data-del')];save();render();sync();renderList();return;}
+var gr=e.target.closest('[data-gremove]');
+if(gr){if(typeof GIFT!=='undefined'){GIFT=null;saveGift();}
+  if(typeof paintPool==='function'&&typeof pgCur!=='undefined'&&pgCur>=0){paintPool(pgCur);paintPgBar();}
+  sync();renderList();return;}
 });
 document.getElementById('svLX').onclick=function(){document.getElementById('svL').classList.remove('on');};
 document.getElementById('svL').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on');});
