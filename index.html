@@ -62,7 +62,7 @@ background:linear-gradient(140deg,var(--gold2),var(--goldD));color:#12200F;box-s
 .nav a{color:var(--muted);text-decoration:none;font-size:13px;padding:8px 12px;border-radius:10px;transition:.2s}
 .nav a:hover{color:var(--gold2);background:rgba(227,185,100,.08)}
 
-.hero{position:relative;padding:172px 0 34px}
+.hero{position:relative;padding:124px 0 30px}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.30em;text-transform:uppercase;color:var(--gold);font-weight:700}
 .eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
 .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,5.6vw,60px);line-height:1.04;letter-spacing:-.02em;margin:16px 0 0}
@@ -188,7 +188,7 @@ display:grid;place-items:center;font-size:26px}
 @media(max-width:860px){
 .grid{grid-template-columns:1fr}
 .trust{grid-template-columns:1fr;gap:16px;margin-top:36px}
-.hero{padding:180px 0 22px}
+.hero{padding:120px 0 20px}
 .hdr-in{padding:10px 16px}
 .brand-txt span{display:none}
 .sec-head{flex-direction:column;align-items:flex-start;gap:6px}
@@ -275,8 +275,8 @@ background:var(--redL);margin-right:7px;vertical-align:1px;box-shadow:0 0 8px rg
   .seal .s-cta::before{content:"· "}
   .seal .s-sub::before{content:"· "}
 
-  .sv-hero{padding:184px 16px 6px!important}
-  .hero{padding:186px 0 20px!important}
+  .sv-hero{padding:112px 16px 6px!important}
+  .hero{padding:114px 0 16px!important}
   .hero h1,.sv-hero h1{font-size:29px;line-height:1.18;letter-spacing:-.01em}
   .hero p,.sv-hero p{font-size:13px;line-height:1.65;margin-top:10px}
 
@@ -320,6 +320,95 @@ background:var(--redL);margin-right:7px;vertical-align:1px;box-shadow:0 0 8px rg
   .sv-cats{padding:10px 12px 6px!important}
 }
 </style>
+<style>
+/* ===== P1/P2：主题 / 搜索排序 / 售罄 / 尺码 / 信任区 / 买家秀 / 客服 ===== */
+/* 主题：daily 隐藏全部圣诞装饰 */
+html[data-theme="daily"] .snow,html[data-theme="daily"] .sleigh,html[data-theme="daily"] .gifts,
+html[data-theme="daily"] .warm,html[data-theme="daily"] #dust{display:none!important}
+html[data-theme="daily"] .hdr::after,html[data-theme="daily"] .sv-hdr::after{display:none!important}
+.theme-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
+border:1px solid rgba(227,185,100,.32);color:#F5DDA8;font-size:15px;background:rgba(10,33,24,.55);transition:.2s;flex:0 0 auto}
+.theme-btn:hover{border-color:rgba(227,185,100,.7);background:rgba(227,185,100,.12)}
+
+/* 搜索 + 排序 */
+.sv-tools{max-width:1180px;margin:0 auto;padding:14px 20px 0;display:flex;gap:10px;align-items:center}
+.sv-search{position:relative;flex:1;min-width:0}
+.sv-search input{width:100%;padding:11px 14px 11px 38px;border-radius:12px;font-size:13px;color:#F7EBD9;
+background:rgba(4,16,11,.55);border:1px solid rgba(247,235,217,.16);outline:none;font-family:inherit}
+.sv-search input:focus{border-color:rgba(227,185,100,.6)}
+.sv-search input::placeholder{color:#8FA79A}
+.sv-search::before{content:"⌕";position:absolute;left:13px;top:50%;transform:translateY(-52%);font-size:17px;color:#E3B964;pointer-events:none}
+.sv-tools select{flex:0 0 auto;width:auto;padding:11px 34px 11px 13px;border-radius:12px;font-size:12.5px;color:#F7EBD9;
+background-color:rgba(4,16,11,.55);border:1px solid rgba(247,235,217,.16);appearance:none;-webkit-appearance:none;font-family:inherit;cursor:pointer;
+background-image:linear-gradient(45deg,transparent 50%,#E3B964 50%),linear-gradient(135deg,#E3B964 50%,transparent 50%);
+background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+
+/* 售罄 / 尺码 / 库存 */
+.sv-card .sv-out{position:absolute;left:10px;top:10px;z-index:4;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:800;
+letter-spacing:.08em;text-transform:uppercase;color:#FFE1DA;background:rgba(120,26,36,.88);border:1px solid rgba(255,180,168,.4)}
+.sv-add.out{opacity:.45;cursor:not-allowed}
+.sv-sold{font-size:11px;font-weight:800;color:#FFB4A8;white-space:nowrap}
+.svd-sizes{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.svd-size{min-width:46px;padding:9px 12px;border-radius:10px;font-size:12.5px;font-weight:700;color:#CFDFD2;
+border:1px solid rgba(247,235,217,.2);background:rgba(4,16,11,.45);transition:.18s}
+.svd-size:hover{border-color:rgba(227,185,100,.6);color:#F5DDA8}
+.svd-size.on{background:linear-gradient(140deg,#F3D9A2,#D2A056);color:#12352A;border-color:transparent}
+.svd-stock{font-size:11.5px;color:#9CB6A6;margin-top:12px}
+.svd-stock b{color:#7FD3A0}
+.svd-stock.low b{color:#E3B964}
+.svd-stock.out b{color:#FFB4A8}
+.sv-tag{min-height:29px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* 查单：时间线 / 金额 / 退款 */
+.tk-tl{margin-top:12px;border-top:1px solid rgba(247,235,217,.09);padding-top:10px}
+.tk-tl-i{position:relative;padding:0 0 10px 18px;font-size:11.5px;color:#9CB6A6;line-height:1.5}
+.tk-tl-i::before{content:"";position:absolute;left:2px;top:5px;width:7px;height:7px;border-radius:50%;background:#E3B964;box-shadow:0 0 0 3px rgba(227,185,100,.16)}
+.tk-tl-i::after{content:"";position:absolute;left:5px;top:14px;bottom:0;width:1px;background:rgba(227,185,100,.22)}
+.tk-tl-i:last-child{padding-bottom:0}
+.tk-tl-i:last-child::after{display:none}
+.tk-tl-i b{display:block;color:#F7EBD9;font-weight:600;font-size:12px}
+.tk-tl-i em{font-style:normal;color:#9CB6A6;font-size:10.5px;opacity:.85}
+.tk-money{margin-top:10px;padding:9px 11px;border-radius:10px;background:rgba(4,16,11,.4);border:1px solid rgba(247,235,217,.08);font-size:11.5px}
+.tk-money div{display:flex;justify-content:space-between;padding:2px 0;color:#9CB6A6}
+.tk-money b{color:#F7EBD9;font-weight:600}
+.tk-refund{margin-top:10px;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,180,168,.32);background:rgba(194,57,56,.12);font-size:11.5px;color:#FFE1DA}
+.tk-refund b{color:#F5DDA8}
+
+/* 信任区扩展 / 买家秀 / 页脚客服 */
+.trust-extra{display:contents}
+.showcase{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.showcase a{display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid rgba(227,185,100,.2);background:#0A2118}
+.showcase img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.showcase a:hover img{transform:scale(1.06)}
+.ft-contacts{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px;font-size:11.5px;color:#9CB6A6}
+.ft-contacts a{color:#F5DDA8;text-decoration:none}
+.ft-contacts a:hover{text-decoration:underline}
+@media(max-width:860px){.showcase{grid-template-columns:repeat(3,1fr);gap:8px}.sv-tools{padding:12px 14px 0}}
+@media(max-width:560px){.sv-tools{flex-wrap:wrap}.sv-tools select{width:100%}}
+
+/* 悬浮客服 */
+.fab{position:fixed;right:16px;bottom:18px;z-index:130;width:48px;height:48px;border-radius:50%;display:none;place-items:center;
+font-size:21px;color:#06210F;background:linear-gradient(140deg,#4FE08C,#1FAE63);border:1px solid rgba(255,255,255,.28);
+box-shadow:0 12px 28px rgba(0,0,0,.45),0 0 0 4px rgba(79,224,140,.12);cursor:pointer;transition:transform .2s}
+.fab.on{display:grid}
+.fab:hover{transform:translateY(-2px)}
+body.in-shop .fab{bottom:94px}
+.cp{position:fixed;right:16px;bottom:76px;z-index:131;width:min(300px,calc(100vw - 32px));padding:14px;border-radius:16px;
+border:1px solid rgba(227,185,100,.36);background:linear-gradient(168deg,#123528,#081A12);box-shadow:0 24px 60px rgba(0,0,0,.6);
+opacity:0;visibility:hidden;transform:translateY(8px);transition:.22s}
+body.in-shop .cp{bottom:152px}
+.cp.on{opacity:1;visibility:visible;transform:none}
+.cp-t{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#E3B964;font-weight:800;margin-bottom:9px}
+.cp a{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;margin-top:6px;text-decoration:none;
+font-size:12.5px;font-weight:700;color:#F7EBD9;border:1px solid rgba(247,235,217,.14);background:rgba(4,16,11,.35)}
+.cp a:hover{border-color:rgba(227,185,100,.55);color:#F5DDA8;background:rgba(227,185,100,.08)}
+.cp a i{font-style:normal;font-size:15px}
+/* 系统开启"减少动效"或低端设备时：关掉装饰动画 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .snow,.sleigh,.gifts,#dust{display:none!important}
+}
+</style>
 </head><body>
 <div class="load" id="load">
 <div class="load-in">
@@ -342,6 +431,7 @@ background:var(--redL);margin-right:7px;vertical-align:1px;box-shadow:0 0 8px rg
 </a>
 <nav class="nav">
 <a href="#about">About Us</a>
+<button class="theme-btn" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">🎄</button>
 <a class="nav-track" href="https://t.17track.net/zh-cn#nums=" target="_blank" rel="noopener" aria-label="Track your order with 17TRACK"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.6" y="7.4" width="12.6" height="10.6" rx="1.6" fill="#12352A"/><path d="M14.6 10.2h4.1c.7 0 1.3.45 1.55 1.1l1.35 3.7v2.9h-7z" fill="#12352A"/><path d="M16.4 11.8h2.3l.9 2.9h-3.2z" fill="#F3D9A2" opacity=".75"/><rect x="3.2" y="9.4" width="9.4" height="1.5" rx=".75" fill="#F3D9A2"/><rect x="3.2" y="12.2" width="6.6" height="1.5" rx=".75" fill="#F3D9A2"/><circle cx="6.4" cy="19.4" r="3" fill="#12352A"/><circle cx="6.4" cy="19.4" r="1.15" fill="#F3D9A2"/><circle cx="18.9" cy="19.4" r="3" fill="#12352A"/><circle cx="18.9" cy="19.4" r="1.15" fill="#F3D9A2"/></svg><span class="nt">Track order</span></a>
 </nav>
 </div>
@@ -369,16 +459,30 @@ background:var(--redL);margin-right:7px;vertical-align:1px;box-shadow:0 0 8px rg
 <div class="tr"><div class="ic">🏭</div><div><b>Factory direct</b><span>No middlemen — we ship from the workshop floor.</span></div></div>
 <div class="tr"><div class="ic">🎁</div><div><b>Pick-any pool, not a bundle</b><span>Spend unlocks a pick-any pool — you choose the one item above the min value.</span></div></div>
 <div class="tr"><div class="ic">✈️</div><div><b>Worldwide shipping</b><span>Tracked parcels, 7–14 days to most countries.</span></div></div>
+<div class="trust-extra" id="trustExtra"></div>
 </div>
+</section>
+<section class="sec" id="showcase" style="display:none">
+<div class="sec-head">
+<h2>Loved by our customers</h2>
+<span>Real orders · real parcels</span>
+</div>
+<div class="showcase" id="showcaseGrid"></div>
 </section>
 </main><footer class="ft">
 <div class="wrap">
 <div class="ft-in">
-<span>© 2026 Style Vault · Factory Direct · Merry Christmas &amp; Happy New Year</span>
+<span id="ftCopy">© 2026 Style Vault · Factory Direct · Merry Christmas &amp; Happy New Year</span>
 <span><a class="ft-track" href="https://t.17track.net/zh-cn#nums=" target="_blank" rel="noopener">Track order</a> · <a href="#top">Back to top</a></span>
 </div>
+<div class="ft-contacts" id="ftContacts" style="display:none"></div>
 </div>
 </footer>
+<button class="fab" id="svFab" type="button" aria-label="Contact us">💬</button>
+<div class="cp" id="svCp" role="dialog" aria-label="Contact us">
+<div class="cp-t">Need help? Talk to a human</div>
+<div id="svCpLinks"></div>
+</div>
 <style>
 /* ===== 礼品挑选：池内选礼 + 解锁弹窗 ===== */
 /* 池子要盖在商店视图之上（商店 z-index:100），但不能挡住结账（160） */
@@ -737,7 +841,12 @@ if(pg && pg.classList.contains('on')) closePool(); else closeSh();
 });
 (function(){
 var snow = document.getElementById('snow');
-for(var i=0;i<64;i++){
+var reduce = false, mobile = false;
+try{ reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+try{ mobile = window.matchMedia('(max-width:760px)').matches; }catch(e){}
+var N_SNOW = reduce ? 0 : (mobile ? 26 : 56);
+var N_DUST = reduce ? 0 : (mobile ? 12 : 26);
+for(var i=0;i<N_SNOW;i++){
 var f = document.createElement('span');
 f.className = 'flake';
 f.textContent = Math.random() > 0.5 ? '❄' : '•';
@@ -750,7 +859,7 @@ f.style.setProperty('--dx', ((Math.random()<0.5?-1:1)*(8+Math.random()*44)).toFi
 snow.appendChild(f);
 }
 var dust = document.getElementById('dust');
-for(var j=0;j<26;j++){
+for(var j=0;j<N_DUST;j++){
 var d = document.createElement('span');
 d.className = 'dust';
 var s = 1 + Math.random()*2.6;
@@ -763,14 +872,18 @@ d.style.animationDelay = (-Math.random()*7).toFixed(1)+'s';
 dust.appendChild(d);
 }
 })();
+var __loadOff = false;
 function hideLoad(){
+if(__loadOff) return;
 var l = document.getElementById('load');
 if(!l) return;
+__loadOff = true;
 l.classList.add('off');
-setTimeout(function(){ if(l.parentNode) l.parentNode.removeChild(l); }, 1000);
+setTimeout(function(){ if(l.parentNode) l.parentNode.removeChild(l); }, 900);
 }
-window.addEventListener('load', function(){ setTimeout(hideLoad, 380); });
-setTimeout(hideLoad, 3200);
+window.__hideLoad = hideLoad;
+window.addEventListener('load', function(){ setTimeout(hideLoad, 220); });
+setTimeout(hideLoad, 1800);
 </script>
 <style>
 .gifts{position:fixed;inset:0;pointer-events:none;z-index:23;overflow:hidden}
@@ -806,8 +919,10 @@ function drop(){
  G.appendChild(s);
  s.addEventListener('animationend',function(){ if(s.parentNode)s.parentNode.removeChild(s); });setTimeout(function(){ if(s.parentNode)s.parentNode.removeChild(s); },dur*1000+400);
 }
-setInterval(drop,900);
-drop();
+var gReduce=false,gMobile=false;
+try{gReduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+try{gMobile=window.matchMedia('(max-width:760px)').matches;}catch(e){}
+if(!gReduce){ setInterval(drop, gMobile?1900:1100); drop(); }
 })();
 </script><style>
 .toast{position:fixed;left:50%;bottom:44px;transform:translate(-50%,16px);background:rgba(8,24,16,.94);border:1px solid rgba(227,185,100,.5);color:#F6E9CE;font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.45)}
@@ -843,7 +958,7 @@ background:linear-gradient(140deg,#F5DDA8,#B78B3C);color:#12200F;box-shadow:0 6p
 font-size:12.5px;font-weight:800;color:#12352A;background:linear-gradient(140deg,#F3D9A2,#D2A056);
 border:1px solid rgba(255,246,230,.5);box-shadow:0 8px 20px rgba(0,0,0,.35);transition:.2s}
 .sv-go:hover{transform:translateY(-1px);background:linear-gradient(140deg,#FFEFCB,#E2B56A)}
-.sv-hero{max-width:1180px;margin:0 auto;padding:176px 20px 8px}
+.sv-hero{max-width:1180px;margin:0 auto;padding:120px 20px 8px}
 .sv-hero .eb{display:inline-flex;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.30em;
 text-transform:uppercase;color:#E3B964;font-weight:700}
 .sv-hero .eb::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,#E3B964)}
@@ -872,11 +987,9 @@ background:radial-gradient(70% 60% at 50% 18%,rgba(245,221,168,.14),transparent 
 color:rgba(245,221,168,.5)}
 .sv-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3}
 .sv-tag{display:block;margin-top:8px;padding-top:7px;border-top:1px solid rgba(227,185,100,.12);
-font-size:10px;line-height:1.3;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-color:rgba(245,221,168,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sv-tag.md{font-size:9px;letter-spacing:.06em}
-.sv-tag.sm{font-size:8px;letter-spacing:.04em}
-.sv-tag.xs{font-size:7.5px;letter-spacing:0}
+font-size:10.5px;line-height:1.35;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+color:rgba(245,221,168,.86);white-space:normal;overflow:hidden}
+.sv-tag.md,.sv-tag.sm,.sv-tag.xs{font-size:10.5px;letter-spacing:.02em}
 .sv-body{padding:12px 13px 14px}
 .sv-name{font-size:12.5px;font-weight:700;color:#F7EBD9;line-height:1.35;
 display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
@@ -889,7 +1002,7 @@ background:rgba(227,185,100,.10);transition:.2s}
 .sv-add.in{background:linear-gradient(140deg,#F3D9A2,#D2A056);color:#12352A;border-color:transparent;font-size:12px}
 .sv-empty{grid-column:1/-1;text-align:center;padding:70px 20px;color:#9CB6A6;font-size:13px}
 .sv-note{max-width:1180px;margin:0 auto;padding:0 20px}
-.sv-note div{font-size:11px;line-height:1.6;color:#7E9A88;border-left:2px solid rgba(227,185,100,.4);
+.sv-note div{font-size:11px;line-height:1.6;color:#9CB6A6;border-left:2px solid rgba(227,185,100,.4);
 padding:2px 0 2px 11px}
 /* bottom bar */
 .sv-bar{position:fixed;left:0;right:0;bottom:0;z-index:120;display:none;
@@ -1065,7 +1178,7 @@ border-radius:999px;border:1px solid rgba(227,185,100,.5);color:#F5DDA8;margin-b
 .sv-grid{grid-template-columns:repeat(2,1fr);gap:12px}
 .sv-hdr-in{padding:10px 14px}
 .sv-brand .txt span{display:none}
-.sv-hero{padding:180px 14px 4px}
+.sv-hero{padding:116px 14px 4px}
 .sv-cats{padding:16px 14px 2px}
 .sv-wrap{padding:14px 14px 30px}
 .sv-bar-in{padding:0 14px}
@@ -1129,6 +1242,7 @@ color:#E3B964;font-weight:800;transition:color .3s}
 <a class="sv-brand" href="#shop"><span class="mk">SV</span><span class="txt"><b>Style Vault</b><span>Christmas Shop</span></span></a>
 <nav class="sv-nav">
 <a href="#about">About Us</a>
+<button class="theme-btn" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">🎄</button>
 <a class="nav-track" href="https://t.17track.net/zh-cn#nums=" target="_blank" rel="noopener" aria-label="Track your order with 17TRACK"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.6" y="7.4" width="12.6" height="10.6" rx="1.6" fill="#12352A"/><path d="M14.6 10.2h4.1c.7 0 1.3.45 1.55 1.1l1.35 3.7v2.9h-7z" fill="#12352A"/><path d="M16.4 11.8h2.3l.9 2.9h-3.2z" fill="#F3D9A2" opacity=".75"/><rect x="3.2" y="9.4" width="9.4" height="1.5" rx=".75" fill="#F3D9A2"/><rect x="3.2" y="12.2" width="6.6" height="1.5" rx=".75" fill="#F3D9A2"/><circle cx="6.4" cy="19.4" r="3" fill="#12352A"/><circle cx="6.4" cy="19.4" r="1.15" fill="#F3D9A2"/><circle cx="18.9" cy="19.4" r="3" fill="#12352A"/><circle cx="18.9" cy="19.4" r="1.15" fill="#F3D9A2"/></svg><span class="nt">Track order</span></a>
 </nav>
 </div>
@@ -1143,6 +1257,15 @@ color:#E3B964;font-weight:800;transition:color .3s}
 <div class="sv-cats" id="svSubs" style="display:none;padding-top:0"></div>
 <div class="sv-note" id="svNote"><div>Factory direct · Ships worldwide</div></div>
 <div class="sv-wrap">
+<div class="sv-tools">
+<div class="sv-search"><input id="svQ" type="search" placeholder="Search the collection…" autocomplete="off" aria-label="Search products"></div>
+<select id="svSort" aria-label="Sort products">
+<option value="">Featured</option>
+<option value="new">Newest</option>
+<option value="price">Price: low to high</option>
+<option value="price_desc">Price: high to low</option>
+</select>
+</div>
 <div class="sv-grid" id="svGrid"></div>
 </div>
 </div>
@@ -1191,6 +1314,11 @@ color:#E3B964;font-weight:800;transition:color .3s}
 <div class="svd-desc" id="svDDesc"></div>
 <div class="svd-vlabel" id="svDVL" style="display:none">Video</div>
 <div class="svd-video" id="svDVideo" style="display:none"></div>
+<div id="svDSizeWrap" style="display:none">
+<div class="svd-vlabel">Select size</div>
+<div class="svd-sizes" id="svDSizes"></div>
+</div>
+<div class="svd-stock" id="svDStock"></div>
 <button class="svd-go" id="svDGo"></button>
 </div>
 </div></div>
@@ -1255,10 +1383,14 @@ var CATS=[{k:'all',n:'All'}], SUBS=[], SUB='';
 var PRODUCTS=[];
 /* 档位门槛以服务端 /api/tiers 为准，这里只是首屏占位，接口回来后会被覆盖 */
 var TIER_MIN=[50,101,301,501], TIER_GIFT=[30,60,120,300];
-var cart={}, cat='all', cur=null;
+var cart={}, cat='all', cur=null, Q='', SORT='';
 try{cart=JSON.parse(localStorage.getItem('sv_cart')||'{}')||{};}catch(e){cart={};}
 function save(){try{localStorage.setItem('sv_cart',JSON.stringify(cart));}catch(e){}}
-function byId(id){for(var i=0;i<PRODUCTS.length;i++){if(PRODUCTS[i].id===id)return PRODUCTS[i];}return null;}
+/* 购物车 key：有尺码时是 "商品id::尺码"，无尺码就是商品id */
+function keyOf(id,size){return size?id+'::'+size:String(id);}
+function baseId(k){k=String(k);var i=k.indexOf('::');return i<0?k:k.slice(0,i);}
+function sizeOfKey(k){var s=String(k),i=s.indexOf('::');return i<0?'':s.slice(i+2);}
+function byId(id){id=baseId(id);for(var i=0;i<PRODUCTS.length;i++){if(PRODUCTS[i].id===id)return PRODUCTS[i];}return null;}
 function tagHtml(p){
 var t=pathOf(p)||'';
 var w=0;for(var i=0;i<t.length;i++)w+=t.charCodeAt(i)>255?2:1;
@@ -1298,17 +1430,32 @@ buildCats();
 
 function render(){
 var g=document.getElementById('svGrid');
-var list=PRODUCTS.filter(function(p){return (cat==='all'||p.cat===cat||p.c===cat)&&(!SUB||p.sub===SUB);});
+var q=(Q||'').toLowerCase();
+var list=PRODUCTS.filter(function(p){
+if(!(cat==='all'||p.cat===cat||p.c===cat))return false;
+if(SUB&&p.sub!==SUB)return false;
+if(q&&((p.n||'')+' '+(p.d||'')).toLowerCase().indexOf(q)<0)return false;
+return true;
+});
+if(SORT==='price')list=list.slice().sort(function(a,b){return a.p-b.p;});
+else if(SORT==='price_desc')list=list.slice().sort(function(a,b){return b.p-a.p;});
+else if(SORT==='new')list=list.slice().sort(function(a,b){return String(b.upd||'').localeCompare(String(a.upd||''));});
 if(!list.length){
-var msg=window.__svErr?window.__svErr:(PRODUCTS.length?'No products in this category yet.':'Loading the catalog…');
+var msg=window.__svErr?window.__svErr:(PRODUCTS.length?(q?'No matches for “'+escT(Q)+'” — try another word.':'No products in this category yet.'):'Loading the catalog…');
 g.innerHTML='<div class="sv-empty">'+msg+'</div>';return;
 }
 g.innerHTML=list.map(function(p){
+var out=(Number(p.stock)===0);
+var img=p.thumb||p.img;
+var hasSize=!!(p.sizes&&p.sizes.length);
+var inCart=false;
+for(var k in cart){if(baseId(k)===p.id&&cart[k]>0){inCart=true;break;}}
 return '<article class="sv-card" data-id="'+p.id+'">'
-+'<div class="sv-ph">'+(p.img?'<img src="'+p.img+'" alt="'+p.n+'" loading="lazy">':'<b>'+p.ab+'</b>')+'</div>'
-+'<div class="sv-body"><div class="sv-name">'+p.n+'</div>'
++(out?'<span class="sv-out">Restocking</span>':'')
++'<div class="sv-ph">'+(img?'<img src="'+escT(img)+'" alt="'+escT(p.n)+'" loading="lazy">':'<b>'+escT(p.ab)+'</b>')+'</div>'
++'<div class="sv-body"><div class="sv-name">'+escT(p.n)+'</div>'
 +'<div class="sv-prow"><span class="sv-price">'+money(p.p)+'</span>'
-+'<button class="sv-add'+(cart[p.id]?' in':'')+'" data-add="'+p.id+'" aria-label="Add to list">'+(cart[p.id]?'✓':'+')+'</button>'
++(out?'<span class="sv-sold">Sold out</span>':'<button class="sv-add'+(inCart?' in':'')+'" data-add="'+escT(p.id)+'" aria-label="'+(hasSize?'Choose size':'Add to list')+'">'+(inCart?'✓':(hasSize?'⋯':'+'))+'</button>')
 +'</div>'+tagHtml(p)+'</div></article>';
 }).join('');
 }
@@ -1321,15 +1468,43 @@ return a;
 
 document.getElementById('svGrid').addEventListener('click',function(e){
 var add=e.target.closest('[data-add]');
-if(add){e.stopPropagation();var id=add.getAttribute('data-add');cart[id]=(cart[id]||0)+1;save();render();sync();return;}
+if(add){
+  e.stopPropagation();
+  var id=add.getAttribute('data-add');
+  var p=byId(id);
+  if(p&&Number(p.stock)===0){toast('Sold out — restocking soon');return;}
+  if(p&&p.sizes&&p.sizes.length){openP(id);return;}
+  cart[id]=(cart[id]||0)+1;save();render();sync();return;
+}
 var card=e.target.closest('.sv-card');
 if(card){openP(card.getAttribute('data-id'));}
 });
+/* 搜索 + 排序 */
+var qT=null;
+document.getElementById('svQ').addEventListener('input',function(){
+var v=this.value;clearTimeout(qT);qT=setTimeout(function(){Q=v.trim();render();},160);
+});
+document.getElementById('svSort').addEventListener('change',function(){SORT=this.value;render();});
 
 function openP(id){
 var p=byId(id); if(!p)return; cur=id; dCur=id;
 dImgs=(p.imgs&&p.imgs.length?p.imgs.slice(0,6):(p.img?[p.img]:[]));
 dIdx=0;
+/* 尺码选择：有尺码默认选中第一个，可切换 */
+var szWrap=document.getElementById('svDSizeWrap'), szBox=document.getElementById('svDSizes');
+if(p.sizes&&p.sizes.length){
+  dSize=p.sizes[0];
+  szBox.innerHTML=p.sizes.map(function(s,i){return '<button type="button" class="svd-size'+(i===0?' on':'')+'" data-size="'+escT(s)+'">'+escT(s)+'</button>';}).join('');
+  szWrap.style.display='';
+}else{
+  dSize='';szWrap.style.display='none';szBox.innerHTML='';
+}
+var st=document.getElementById('svDStock');
+if(st){
+  if(Number(p.stock)===0){st.className='svd-stock out';st.innerHTML='<b>Sold out</b> — restocking soon. Contact us to get notified.';}
+  else if(Number(p.stock)>0&&Number(p.stock)<=5){st.className='svd-stock low';st.innerHTML='Only <b>'+Number(p.stock)+'</b> left in stock';}
+  else{st.className='svd-stock';st.innerHTML='<b>In stock</b> · ships within 1–2 business days';}
+}
 document.getElementById('svDCat').textContent=labelOf(p.cat||p.c);
 document.getElementById('svDName').textContent=p.n;
 document.getElementById('svDPrice').textContent=money(p.p);
@@ -1361,10 +1536,19 @@ document.getElementById('svDPrev').hidden=!many;
 document.getElementById('svDNext').hidden=!many;
 var go=document.getElementById('svDGo');
 if(!go)return;
-go.className='svd-go'+(cart[dCur]?' in':'');
-go.innerHTML=cart[dCur]?'<span>In your list ✓</span><span>'+cart[dCur]+'</span>':'<span>Add to list</span><span>+</span>';
+var pd=byId(dCur);
+if(pd&&Number(pd.stock)===0){
+  go.className='svd-go';go.disabled=true;go.style.opacity='.55';go.style.cursor='not-allowed';
+  go.innerHTML='<span>Sold out — restocking</span><span>⏳</span>';
+  return;
 }
-var dImgs=[],dIdx=0,dCur=null;
+go.disabled=false;go.style.opacity='';go.style.cursor='';
+var ck=keyOf(dCur,(pd&&pd.sizes&&pd.sizes.length)?dSize:'');
+var cq=cart[ck]||0;
+go.className='svd-go'+(cq?' in':'');
+go.innerHTML=cq?'<span>In your list ✓</span><span>'+cq+'</span>':'<span>Add to list</span><span>+</span>';
+}
+var dImgs=[],dIdx=0,dCur=null,dSize='';
 function dGo(n){ if(!dImgs.length)return; dIdx=(dIdx+n+dImgs.length)%dImgs.length; paintD(); }
 function dJump(i){ if(i<0||i>=dImgs.length)return; dIdx=i; paintD(); }
 document.getElementById('svDPrev').onclick=function(){dGo(-1);};
@@ -1372,9 +1556,20 @@ document.getElementById('svDNext').onclick=function(){dGo(1);};
 document.getElementById('svDThumbs').addEventListener('click',function(e){
 var b=e.target.closest('[data-gi]'); if(!b)return; dJump(Number(b.getAttribute('data-gi')));
 });
+document.getElementById('svDSizes').addEventListener('click',function(e){
+var b=e.target.closest('[data-size]'); if(!b)return;
+dSize=b.getAttribute('data-size');
+[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
+paintD();
+});
 document.getElementById('svDGo').onclick=function(){
 if(!dCur)return;
-cart[dCur]=(cart[dCur]||0)+1; save(); render(); sync(); paintD();
+var p=byId(dCur); if(!p)return;
+if(Number(p.stock)===0){toast('Sold out — restocking soon');return;}
+var size='';
+if(p.sizes&&p.sizes.length){ if(!dSize){toast('Please choose a size');return;} size=dSize; }
+var ck=keyOf(dCur,size);
+cart[ck]=(cart[ck]||0)+1; save(); render(); sync(); paintD();
 };
 document.getElementById('svDX').onclick=closeD;
 document.getElementById('svD').addEventListener('click',function(e){if(e.target===this)closeD();});
@@ -1457,10 +1652,11 @@ var box=document.getElementById('svList');
 var keys=Object.keys(cart);
 var rows=keys.map(function(k){
 var p=byId(k); if(!p)return '';
-return '<div class="li-row"><div class="li-ph">'+(p.img?'<img src="'+p.img+'" alt="">':'<b>'+p.ab+'</b>')+'</div>'
-+'<div class="li-mid"><div class="li-n">'+escT(p.n)+'</div><div class="li-p">'+money(p.p)+' × '+cart[k]+'</div></div>'
-+'<div class="li-step"><button type="button" data-dec="'+k+'" aria-label="Decrease quantity">−</button><b>'+cart[k]+'</b><button type="button" data-inc="'+k+'" aria-label="Increase quantity">+</button></div>'
-+'<button class="li-x" data-del="'+k+'">✕</button></div>';
+var pimg=p.thumb||p.img, sz=sizeOfKey(k);
+return '<div class="li-row"><div class="li-ph">'+(pimg?'<img src="'+escT(pimg)+'" alt="">':'<b>'+escT(p.ab)+'</b>')+'</div>'
++'<div class="li-mid"><div class="li-n">'+escT(p.n)+'</div><div class="li-p">'+money(p.p)+' × '+cart[k]+(sz?' · Size '+escT(sz):'')+'</div></div>'
++'<div class="li-step"><button type="button" data-dec="'+escT(k)+'" aria-label="Decrease quantity">−</button><b>'+cart[k]+'</b><button type="button" data-inc="'+escT(k)+'" aria-label="Increase quantity">+</button></div>'
++'<button class="li-x" data-del="'+escT(k)+'">✕</button></div>';
 }).join('');
 /* 已选礼品作为一行显示，和结账页保持一致；关闭弹窗后重开也不会丢 */
 var hasG=(typeof GIFT!=='undefined'&&GIFT);
@@ -1514,12 +1710,106 @@ var sel=document.getElementById('coCountry');
 sel.innerHTML=COUNTRIES.map(function(c){return '<option>'+c+'</option>';}).join('');
 })();
 
+/* ---------- 主题切换（圣诞 / 日常） ---------- */
+function applyTheme(theme,remember){
+var t=(theme==='daily')?'daily':'xmas';
+document.documentElement.setAttribute('data-theme',t);
+window.__svTheme=t;
+try{ if(remember!==false) localStorage.setItem('sv_theme',t); }catch(e){}
+var texts={
+  brand:t==='xmas'?'Christmas Gift Pool Catalog':'Gift Pool Catalog',
+  shop:t==='xmas'?'Christmas Shop':'Shop',
+  eb:t==='xmas'?'Merry Christmas · Gift Pool Catalog 2026':'New Season · Gift Pool Catalog 2026',
+  seb:t==='xmas'?'Christmas 2026 · Factory Direct':'Factory Direct · New Season',
+  ring:t==='xmas'?'🎄':'SV',
+  lt:t==='xmas'?'Merry Christmas':'Style Vault',
+  copy:t==='xmas'?'© 2026 Style Vault · Factory Direct · Merry Christmas & Happy New Year':'© 2026 Style Vault · Factory Direct'
+};
+var q=function(sel){return document.querySelector(sel);};
+if(q('.brand-txt span'))q('.brand-txt span').textContent=texts.brand;
+if(q('.sv-brand .txt span'))q('.sv-brand .txt span').textContent=texts.shop;
+if(q('.hero .eyebrow'))q('.hero .eyebrow').textContent=texts.eb;
+if(q('.sv-hero .eb'))q('.sv-hero .eb').textContent=texts.seb;
+if(q('#load .ring'))q('#load .ring').textContent=texts.ring;
+if(q('#load .load-t'))q('#load .load-t').textContent=texts.lt;
+if(q('#ftCopy'))q('#ftCopy').textContent=texts.copy;
+[].forEach.call(document.querySelectorAll('[data-theme-toggle]'),function(b){
+  b.textContent=t==='xmas'?'🎄':'☀';
+  b.title=t==='xmas'?'Theme: Christmas — click to switch to everyday':'Theme: Everyday — click to switch to Christmas';
+});
+}
+(function(){
+var saved=''; try{saved=localStorage.getItem('sv_theme')||'';}catch(e){}
+applyTheme(saved||'xmas',false);
+[].forEach.call(document.querySelectorAll('[data-theme-toggle]'),function(b){
+  b.addEventListener('click',function(){ applyTheme(window.__svTheme==='daily'?'xmas':'daily'); });
+});
+})();
+
+/* ---------- 信任区扩展 / 买家秀 / 客服链接 ---------- */
+function iconFor(t){return t==='whatsapp'?'💬':t==='telegram'?'✈':t==='email'?'✉':'🔗';}
+function buildContacts(s){
+var out=[];
+(s.contacts||[]).forEach(function(c){ if(c&&c.href) out.push({href:c.href,label:c.label||c.type||'Contact',icon:iconFor(c.type)}); });
+if(s.whatsapp && !out.some(function(x){return x.href.indexOf('wa.me')>=0;})){
+  var digits=String(s.whatsapp).replace(/[^0-9]/g,'');
+  if(digits) out.push({href:'https://wa.me/'+digits.slice(0,15),label:'WhatsApp',icon:'💬'});
+}
+if(!out.length && s.support_email) out.push({href:'mailto:'+s.support_email,label:s.support_email,icon:'✉'});
+return out.slice(0,8);
+}
+function applySiteExtras(s){
+var lines=String(s.trust_extra||'').split(/\n+/).map(function(x){return x.trim();}).filter(Boolean).slice(0,2);
+var te=document.getElementById('trustExtra');
+if(te&&lines.length){
+  te.innerHTML=lines.map(function(x){
+    var parts=x.split('|');
+    var b=escT((parts[0]||'').trim()), sp=parts.length>1?escT(parts.slice(1).join('|').trim()):'';
+    return '<div class="tr"><div class="ic">✓</div><div><b>'+b+'</b>'+(sp?'<span>'+sp+'</span>':'')+'</div></div>';
+  }).join('');
+}
+var show=(s.showcase||[]).filter(function(u){return typeof u==='string'&&/^https?:\/\//i.test(u);}).slice(0,12);
+var sec=document.getElementById('showcase');
+if(sec&&show.length){
+  document.getElementById('showcaseGrid').innerHTML=show.map(function(u){
+    return '<a href="'+escT(u)+'" target="_blank" rel="noopener"><img src="'+escT(u)+'" alt="Customer photo" loading="lazy"></a>';
+  }).join('');
+  sec.style.display='';
+}
+var cs=buildContacts(s);
+var links=cs.map(function(c){
+  var ext=c.href.indexOf('mailto:')!==0;
+  return '<a href="'+escT(c.href)+'"'+(ext?' target="_blank" rel="noopener"':'')+'><i>'+c.icon+'</i>'+escT(c.label)+'</a>';
+}).join('');
+var ft=document.getElementById('ftContacts');
+if(ft&&cs.length){ft.innerHTML='<span>Need help? Talk to us:</span>'+links;ft.style.display='';}
+var cpl=document.getElementById('svCpLinks');
+if(cpl&&cs.length){
+  cpl.innerHTML=links;
+  var fab=document.getElementById('svFab'); if(fab)fab.classList.add('on');
+}
+}
+(function(){
+var fab=document.getElementById('svFab'), cp=document.getElementById('svCp');
+if(!fab||!cp)return;
+fab.addEventListener('click',function(e){e.stopPropagation();cp.classList.toggle('on');});
+document.addEventListener('click',function(e){
+  if(cp.classList.contains('on')&&!cp.contains(e.target)&&e.target!==fab)cp.classList.remove('on');
+});
+})();
+
 if(API){
 fetch(API+'/api/settings').then(function(r){return r.ok?r.json():null;}).then(function(d){
 if(!d||!d.settings)return;
-if(d.settings.ship_note){SHIP_NOTE=d.settings.ship_note;document.getElementById('coShipNote').textContent=SHIP_NOTE;}
-if(d.settings.order_note){window.__svNote=d.settings.order_note;}
-if(d.settings.support_email){window.__svMail=d.settings.support_email;}
+var s=d.settings;
+if(s.ship_note){SHIP_NOTE=s.ship_note;document.getElementById('coShipNote').textContent=SHIP_NOTE;}
+if(s.order_note){window.__svNote=s.order_note;}
+if(s.support_email){window.__svMail=s.support_email;}
+if(s.theme){
+  var savedTheme=''; try{savedTheme=localStorage.getItem('sv_theme')||'';}catch(e){}
+  if(!savedTheme)applyTheme(s.theme,false);
+}
+applySiteExtras(s);
 })['catch'](function(){});
 }
 
@@ -1563,8 +1853,9 @@ if(!keys.length){toast('Your list is empty');return;}
 coIdem=newIdem();
 var rowsHtml=keys.map(function(k){
 var p=byId(k);if(!p)return '';
-return '<div class="co-it"><div class="ph">'+(p.img?'<img src="'+p.img+'" alt="">':'<b>'+p.ab+'</b>')+'</div>'
-+'<div class="nm">'+p.n+'<div style="color:#9CB6A6;font-size:11.5px">Qty '+cart[k]+'</div></div>'
+var pimg=p.thumb||p.img, sz=sizeOfKey(k);
+return '<div class="co-it"><div class="ph">'+(pimg?'<img src="'+escT(pimg)+'" alt="">':'<b>'+escT(p.ab)+'</b>')+'</div>'
++'<div class="nm">'+escT(p.n)+'<div style="color:#9CB6A6;font-size:11.5px">Qty '+cart[k]+(sz?' · Size '+escT(sz):'')+'</div></div>'
 +'<div class="pr">'+money(p.p*cart[k])+'</div></div>';
 }).join('');
 /* 已选礼品：金额对不上就明说，别让买家以为礼品已经算进订单 */
@@ -1604,7 +1895,7 @@ addr:coVal('coAddr'),addr2:coVal('coAddr2'),city:coVal('coCity'),
 state:coVal('coState'),zip:coVal('coZip'),country:coVal('coCountry'),
 note:coVal('coNoteP'),idem:coIdem,
 gift:(typeof GIFT!=='undefined'&&GIFT&&tierOf(total())===GIFT.tier)?{id:GIFT.id}:null,
-items:Object.keys(cart).map(function(k){return {id:k,q:cart[k]};})
+items:Object.keys(cart).map(function(k){return {id:baseId(k),q:cart[k],size:sizeOfKey(k)};})
 };
 if(!body.name||!body.email||!body.addr||!body.city){err.textContent='Please fill name, email, address and city.';return;}
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email)){err.textContent='That email does not look right.';return;}
@@ -1681,6 +1972,13 @@ var out=[],seen={};
 tokens.forEach(function(t){t=t.trim().slice(0,60);var k=t.toUpperCase();if(t&&!seen[k]){seen[k]=1;out.push(t);}});
 return out.join('\n');
 }
+function cnTimeT(v){
+if(!v)return '';
+var d=new Date(v); if(isNaN(d.getTime()))return String(v);
+try{
+  return d.toLocaleString('en-US',{timeZone:'Asia/Shanghai',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+' (Beijing time)';
+}catch(e){ return d.toLocaleString(); }
+}
 document.getElementById('tkGo').onclick=function(){
 var q=document.getElementById('tkNo').value.trim();
 var em=document.getElementById('tkMail').value.trim();
@@ -1694,21 +1992,37 @@ fetch(API+'/api/track?'+qs.replace(/^&/,''))
 .then(function(d){
 var o=d.order;
 var map={pending:'Order received',claimed:'We have contacted you',paid:'Payment confirmed',shipped:'Shipped',done:'Completed',cancelled:'Cancelled'};
-var h='<span class="st">'+(map[o.status]||o.status)+'</span>';
+var h='<span class="st">'+escT(map[o.status]||o.status)+'</span>';
 h+='<div>Order <b>'+escT(o.id)+'</b> · '+money(o.total)+'</div>';
+if(o.timeline&&o.timeline.length){
+h+='<div class="tk-tl">'+o.timeline.map(function(t){
+return '<div class="tk-tl-i"><b>'+escT(t.label)+'</b><em>'+escT(cnTimeT(t.ts))+'</em></div>';
+}).join('')+'</div>';
+}
 if(o.pay_link&&(o.status==='pending'||o.status==='claimed')){
 h+='<div style="margin-top:10px"><a class="tk-pay" href="'+escT(o.pay_link)+'" target="_blank" rel="noopener"><span>Pay now</span><span>→</span></a></div>'
 +'<div style="margin-top:5px;font-size:11px;color:#9CB6A6;line-height:1.5">Payment link from Style Vault. Please check the amount matches your order total before paying.</div>';
 }
 if(o.items&&o.items.length){
 h+='<div class="tk-items">'+o.items.map(function(it){
-return '<div class="tk-it">'+(it.img?'<img src="'+escT(it.img)+'" alt="">':'<div class="tk-ph"></div>')
-+'<div class="tk-n">'+escT(it.n)+'</div><div class="tk-p">'+money(it.p)+' × '+it.q+'</div></div>';
+var pic=it.thumb||it.img;
+return '<div class="tk-it">'+(pic?'<img src="'+escT(pic)+'" alt="">':'<div class="tk-ph"></div>')
++'<div class="tk-n">'+escT(it.n)+(it.size?' <span style="color:#9CB6A6">· Size '+escT(it.size)+'</span>':'')+'</div><div class="tk-p">'+money(it.p)+' × '+it.q+'</div></div>';
 }).join('')+'</div>';
 }
 if(o.gift){
 h+='<div class="tk-gift">'+(o.gift.img?'<img src="'+escT(o.gift.img)+'" alt="">':'<div class="tk-ph"></div>')
 +'<div class="tk-n">🎁 '+escT(o.gift.n)+'</div><div class="tk-p">Free gift</div></div>';
+}
+h+='<div class="tk-money">'
++'<div><span>Subtotal</span><b>'+money(o.subtotal||0)+'</b></div>'
++'<div><span>Shipping</span><b>'+(Number(o.shipping)>0?money(o.shipping):'Free')+'</b></div>'
++'<div><span>Total</span><b>'+money(o.total||0)+'</b></div></div>';
+if(o.refund&&o.refund.status&&o.refund.status!=='none'){
+var rmap={requested:'Refund requested',approved:'Refund approved — being processed',rejected:'Refund request declined',refunded:'Refunded'};
+h+='<div class="tk-refund"><b>'+escT(rmap[o.refund.status]||o.refund.status)+'</b>'
++(Number(o.refund.amount)>0?' · '+money(o.refund.amount):'')
++(o.refund.reason?'<br>'+escT(o.refund.reason):'')+'</div>';
 }
 if(o.shipped_at||o.tracking){
 var nums=normTracking(o.tracking);
@@ -1751,6 +2065,7 @@ var h=(location.hash||'').replace('#','');
 var shop=!(h==='gifts'||h==='tiers'||h==='about');
 var v=document.getElementById('shopView');
 v.classList.toggle('on',shop);
+document.body.classList.toggle('in-shop',shop);
 document.body.style.overflow=shop?'hidden':'';
 if(shop){v.scrollTop=0;}
 else{
@@ -1780,10 +2095,12 @@ render();route();
 function apply(d){
 if(!d||!Array.isArray(d.products))return false;
 var list=d.products.filter(function(p){return p&&p.off!==true;}).map(function(p){
-return {id:String(p.id),n:p.n||'Untitled',p:Number(p.p)||0,c:p.cat||p.c||'',cat:p.cat||p.c||'',sub:p.sub||'',ab:(p.ab||(p.n||'?').slice(0,2)).toUpperCase(),d:p.d||'',img:p.img||'',imgs:(Array.isArray(p.imgs)&&p.imgs.length?p.imgs.slice(0,6):(p.img?[p.img]:[])),video:p.video||''};
+var stock=(p.stock===undefined||p.stock===null)?-1:Number(p.stock);
+var sizes=Array.isArray(p.sizes)?p.sizes.filter(function(x){return typeof x==='string'&&x.trim();}).slice(0,12):[];
+return {id:String(p.id),n:p.n||'Untitled',p:Number(p.p)||0,c:p.cat||p.c||'',cat:p.cat||p.c||'',sub:p.sub||'',ab:(p.ab||(p.n||'?').slice(0,2)).toUpperCase(),d:p.d||'',img:p.img||'',thumb:p.thumb||p.img||'',imgs:(Array.isArray(p.imgs)&&p.imgs.length?p.imgs.slice(0,6):(p.img?[p.img]:[])),video:p.video||'',stock:stock,sold:Number(p.sold)||0,sizes:sizes,upd:p.updated_at||''};
 });
 if(!list.length)return false;
-PRODUCTS=list;window.__svErr='';render();if(typeof sync==='function')sync();
+PRODUCTS=list;window.__svErr='';if(window.__hideLoad)window.__hideLoad();render();if(typeof sync==='function')sync();
 return true;
 }
 function applyCats(arr){
@@ -1818,7 +2135,7 @@ var el=document.getElementById('svLd');
 if(el)el.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList','name':'Style Vault catalog','itemListElement':items});
 }catch(e){}
 }
-function fail(msg){window.__svErr=msg;render();}
+function fail(msg){window.__svErr=msg;if(window.__hideLoad)window.__hideLoad();render();}
 var CATALOG_API=(window.SV_CATALOG||'');
 if(!CATALOG_API){fail('This store is not connected to its catalog yet. Please check back shortly.');return;}
 var base=CATALOG_API.replace(/\/+$/,'');
