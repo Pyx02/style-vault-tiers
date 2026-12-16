@@ -379,6 +379,75 @@ background:var(--redL);margin-right:7px;vertical-align:1px;box-shadow:0 0 8px rg
 </div>
 </div>
 </footer>
+<style>
+/* ===== 礼品挑选：池内选礼 + 解锁弹窗 ===== */
+/* 池子要盖在商店视图之上（商店 z-index:100），但不能挡住结账（160） */
+.pg{z-index:155}
+.pg-bar{max-width:1180px;margin:0 auto;padding:0 22px 6px}
+.pg-bar-in{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;
+border:1px solid rgba(227,185,100,.38);background:rgba(227,185,100,.09)}
+.pg-bar-in img{width:46px;height:46px;border-radius:9px;object-fit:cover;flex:0 0 auto;background:#08190F}
+.pg-bar-t{flex:1;min-width:0;font-size:12.5px;line-height:1.55;color:#F7EBD9}
+.pg-bar-t b{color:#F5DDA8}
+.pg-bar-t .warn{color:#FFB4A8}
+.pg-bar-a{display:flex;gap:8px;flex:0 0 auto}
+.pg-bar-a button{padding:9px 13px;border-radius:999px;font-size:12px;font-weight:700;
+border:1px solid rgba(227,185,100,.45);color:#F5DDA8;background:rgba(227,185,100,.06);white-space:nowrap}
+.pg-bar-a button:hover{background:rgba(227,185,100,.18)}
+.pg-bar-a button.go{color:#12352A;background:linear-gradient(140deg,#F3D9A2,#D2A056);border-color:rgba(255,246,230,.5)}
+.pg-pick{display:block;width:100%;padding:9px 10px;font-size:11.5px;font-weight:800;letter-spacing:.04em;
+color:#F5DDA8;background:rgba(227,185,100,.07);border-top:1px solid rgba(227,185,100,.18);transition:.2s}
+.pg-pick:hover{background:rgba(227,185,100,.22)}
+.pg-card.sel{border-color:#E3B964;box-shadow:0 0 0 1px #E3B964 inset,0 18px 40px rgba(0,0,0,.45)}
+.pg-card.sel .pg-pick{color:#12352A;background:linear-gradient(140deg,#F3D9A2,#D2A056)}
+.pg-lock{grid-column:1/-1;margin:0 0 4px;padding:12px 14px;border-radius:12px;font-size:12.5px;line-height:1.6;
+color:#E6DAC6;background:rgba(194,57,56,.12);border:1px solid rgba(226,89,106,.32)}
+.pg-lock b{color:#F5DDA8}
+@media(max-width:560px){
+.pg-bar{padding:0 14px 6px}
+.pg-bar-in{flex-wrap:wrap;gap:9px}
+.pg-bar-a{width:100%}
+.pg-bar-a button{flex:1}
+}
+/* 解锁弹窗：永远在最上层 */
+.gp{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;
+background:rgba(3,10,7,.78);backdrop-filter:blur(9px);opacity:0;visibility:hidden;
+transition:opacity .26s ease,visibility 0s linear .26s}
+.gp.on{opacity:1;visibility:visible;transition:opacity .26s ease,visibility 0s linear 0s}
+.gp-card{position:relative;width:min(400px,100%);text-align:center;border-radius:22px;padding:28px 24px 22px;
+border:1px solid rgba(227,185,100,.42);background:linear-gradient(168deg,#123528,#081A12);
+box-shadow:0 34px 90px rgba(0,0,0,.66);transform:translateY(14px) scale(.97);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.gp.on .gp-card{transform:none}
+.gp-ic{font-size:40px;line-height:1}
+.gp-lab{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#E3B964;font-weight:800;margin-top:12px}
+.gp-ttl{font-family:Georgia,"Times New Roman",serif;font-size:25px;line-height:1.2;color:#F5DDA8;margin:9px 0 0}
+.gp-txt{font-size:12.5px;line-height:1.65;color:#9CB6A6;margin:11px 0 18px}
+.gp-txt b{color:#F7EBD9}
+.gp-go{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px 16px;border-radius:13px;
+font-weight:800;font-size:13.5px;color:#12352A;background:linear-gradient(140deg,#F3D9A2,#D2A056);
+border:1px solid rgba(255,246,230,.5);box-shadow:0 10px 26px rgba(227,185,100,.18)}
+.gp-go:hover{background:linear-gradient(140deg,#FFEFCB,#E2B56A)}
+.gp-later{display:block;width:100%;margin-top:9px;padding:11px;border-radius:12px;font-size:12px;color:#9CB6A6;
+border:1px solid rgba(247,235,217,.14)}
+.gp-later:hover{color:#F7EBD9;border-color:rgba(227,185,100,.4)}
+/* 底栏里的"去挑礼品"入口 */
+.sv-hintbtn{display:inline-flex;align-items:center;gap:5px;margin:0;padding:0;border:0;background:none;
+font:inherit;font-size:11.5px;font-weight:800;color:#F5DDA8;text-align:left}
+.sv-hintbtn:hover{text-decoration:underline}
+/* 查单结果：付款按钮、商品明细、礼品 */
+.tk-pay{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 16px;border-radius:12px;
+font-weight:800;font-size:13.5px;color:#12352A;text-decoration:none;
+background:linear-gradient(140deg,#F3D9A2,#D2A056);border:1px solid rgba(255,246,230,.5);
+box-shadow:0 10px 26px rgba(227,185,100,.18)}
+.tk-pay:hover{background:linear-gradient(140deg,#FFEFCB,#E2B56A)}
+.tk-items{margin-top:12px;border-top:1px solid rgba(247,235,217,.09);padding-top:4px}
+.tk-it,.tk-gift{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(247,235,217,.07)}
+.tk-it img,.tk-gift img,.tk-ph{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:0 0 auto;background:#0C2418}
+.tk-n{flex:1;min-width:0;font-size:12px;line-height:1.35;color:#F7EBD9;overflow-wrap:anywhere}
+.tk-p{font-size:11.5px;color:#E3B964;white-space:nowrap}
+.tk-gift{margin-top:10px;padding:9px 10px;border-radius:10px;border:1px solid rgba(227,185,100,.22);background:rgba(227,185,100,.06)}
+.tk-gift .tk-p{color:#7FD3A0}
+</style>
 <div class="pg" id="pg" aria-hidden="true">
 <div class="pg-hd">
 <button class="pg-back" id="pgBack">← Back to pools</button>
@@ -386,7 +455,18 @@ background:var(--redL);margin-right:7px;vertical-align:1px;box-shadow:0 0 8px rg
 <button class="pg-x" id="pgX" aria-label="Close">✕</button>
 </div>
 <div class="pg-sub" id="pgSub"></div>
+<div class="pg-bar" id="pgBar" style="display:none"></div>
 <div class="pg-grid" id="pgGrid"></div>
+</div>
+<div class="gp" id="giftPop" role="dialog" aria-modal="true" aria-label="Gift pool unlocked">
+<div class="gp-card">
+<div class="gp-ic">🎁</div>
+<div class="gp-lab" id="gpLab">Pool unlocked</div>
+<div class="gp-ttl" id="gpTtl">You unlocked a gift pool</div>
+<div class="gp-txt" id="gpTxt"></div>
+<button class="gp-go" id="gpGo" type="button"><span>Pick my gift</span><span>→</span></button>
+<button class="gp-later" id="gpLater" type="button">Maybe later</button>
+</div>
 </div>
 <div class="sh" id="sh">
 <div class="sheet" role="dialog" aria-modal="true">
@@ -529,6 +609,67 @@ document.body.removeChild(ta);
 }
 /* —— 礼品池内页 —— */
 var pg = document.getElementById('pg');
+/* HTML 转义：礼品名来自后台，仍然按不可信处理 */
+function escT(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+/* 买家自选礼品：先存在本机，结账时随订单一起提交给后台 */
+var GIFT=null;
+try{GIFT=JSON.parse(localStorage.getItem('sv_gift')||'null');}catch(e){GIFT=null;}
+if(GIFT&&(!GIFT.id||typeof GIFT.tier!=='number')){GIFT=null;}
+function saveGift(){
+try{if(GIFT){localStorage.setItem('sv_gift',JSON.stringify(GIFT));}else{localStorage.removeItem('sv_gift');}}catch(e){}
+}
+/* 当前金额是否正好解锁了所选礼品所在的那一档 */
+function giftOk(){
+if(!GIFT)return false;
+var B=window.SVBRIDGE; if(!B)return true;
+return B.tierOf(B.total())===GIFT.tier;
+}
+function giftShort(){
+if(!GIFT)return 0;
+var B=window.SVBRIDGE; if(!B)return 0;
+var min=B.tierMin()[GIFT.tier];
+if(typeof min!=='number')return 0;
+var v=B.total();
+return v>=min?0:Math.round((min-v)*100)/100;
+}
+function giftName(x,i){
+var nm=String(x.n||'').trim();
+if(!nm){nm='Pool '+(i+1)+' gift';}
+else if(/^[0-9]+$/.test(nm)){nm='Gift '+(nm.length<2?'0'+nm:nm);}
+return nm;
+}
+var pgCur=-1;
+function paintPool(i){
+pgCur=i;
+var arr=(window.SV_GIFTS&&window.SV_GIFTS[i])||[];
+var g=document.getElementById('pgGrid');
+if(!arr.length){
+g.innerHTML='<div class="pg-empty">This pool is being restocked — please check back shortly.</div>';
+return;
+}
+g.innerHTML=arr.map(function(x){
+var nm=giftName(x,i);
+var sel=!!(GIFT&&GIFT.id===x.id);
+return '<div class="pg-card'+(sel?' sel':'')+'"><a href="'+escT(x.img)+'" target="_blank" rel="noopener">'
++'<img src="'+escT(x.img)+'" alt="'+escT(nm)+'" loading="lazy"></a>'
++'<div class="pg-cap">'+escT(nm)+'</div>'
++'<button type="button" class="pg-pick" data-gid="'+escT(x.id)+'">'+(sel?'Selected ✓':'Select this gift')+'</button></div>';
+}).join('');
+}
+function paintPgBar(){
+var el=document.getElementById('pgBar'); if(!el)return;
+if(!GIFT){el.style.display='none';el.innerHTML='';return;}
+var ok=giftOk(), need=giftShort(), msg;
+if(ok){msg='Your gift <b>'+escT(GIFT.n)+'</b> is locked in and ships free with your order.';}
+else if(need>0){msg='You picked <b>'+escT(GIFT.n)+'</b>. Add <b>$'+need.toFixed(2)+'</b> more to unlock this pool.';}
+else{msg='<span class="warn">Your order now unlocks a bigger pool.</span> Please pick a gift from that pool instead.';}
+el.style.display='';
+el.innerHTML='<div class="pg-bar-in">'+(GIFT.img?'<img src="'+escT(GIFT.img)+'" alt="">':'')
++'<div class="pg-bar-t">'+msg+'</div>'
++'<div class="pg-bar-a"><button type="button" data-gclear="1">Remove</button>'
++'<button type="button" class="go" data-gnext="1">'+(ok?'Checkout →':'Keep shopping →')+'</button></div></div>';
+}
 function openPool(i){
 var t = TIERS[i];
 document.getElementById('pgLab').textContent = t.lab.toUpperCase();
@@ -540,28 +681,50 @@ document.getElementById('pgSub').innerHTML =
   + '<br>Manufacturer-direct · Ships worldwide · Restocked daily.'
   + (arr.length ? '　<b>' + arr.length + '</b> items inside.' : '')
   + (t.list && t.list.length ? '<br><span style="color:#8FA79A">Inside: ' + t.list.join(' · ') + '</span>' : '');
-var g = document.getElementById('pgGrid');
-if(!arr.length){
-  g.innerHTML = '<div class="pg-empty">This pool is being restocked — please check back shortly.</div>';
-}else{
-  g.innerHTML = arr.map(function(x){
-    var nm = String(x.n || '').trim();
-    if(!nm){ nm = 'Pool ' + (i + 1) + ' gift'; }
-    else if(/^[0-9]+$/.test(nm)){ nm = 'Gift ' + (nm.length < 2 ? '0' + nm : nm); }
-    return '<div class="pg-card"><a href="' + x.img + '" target="_blank" rel="noopener">'
-      + '<img src="' + x.img + '" alt="' + nm + '" loading="lazy"></a>'
-      + '<div class="pg-cap">' + nm + '</div></div>';
-  }).join('');
+// 金额还没到这一档时，直接说清楚差多少，别让买家白逛
+var B = window.SVBRIDGE;
+if(B && B.total() < t.min){
+  document.getElementById('pgSub').innerHTML =
+    '<span style="color:#FFB4A8">You need <b>$' + (Math.round((t.min-B.total())*100)/100).toFixed(2) + '</b> more to unlock this pool.</span>'
+    + '<br>Spend <b>' + D + t.min + '–' + D + t.max + '</b> to pick from the <b>' + D + t.gift + '+</b> pool.';
 }
+paintPool(i); paintPgBar();
 pg.classList.add('on');
 pg.setAttribute('aria-hidden', 'false');
 pg.scrollTop = 0;
 document.body.style.overflow = 'hidden';
 }
+document.getElementById('pgGrid').addEventListener('click', function(e){
+var b = e.target.closest('[data-gid]'); if(!b) return;
+var id = b.getAttribute('data-gid');
+var arr = (window.SV_GIFTS && window.SV_GIFTS[pgCur]) || [];
+var hit = null;
+for(var i=0;i<arr.length;i++){ if(String(arr[i].id)===id){ hit=arr[i]; break; } }
+if(!hit) return;
+if(GIFT && GIFT.id===hit.id){ GIFT=null; }
+else { GIFT={id:String(hit.id), n:giftName(hit,pgCur), img:String(hit.img||''), tier:pgCur}; }
+saveGift(); paintPool(pgCur); paintPgBar();
+if(window.SVBRIDGE && window.SVBRIDGE.sync) window.SVBRIDGE.sync();
+});
+document.getElementById('pgBar').addEventListener('click', function(e){
+if(e.target.closest('[data-gclear]')){
+  GIFT=null; saveGift(); paintPool(pgCur); paintPgBar();
+  if(window.SVBRIDGE && window.SVBRIDGE.sync) window.SVBRIDGE.sync();
+  return;
+}
+if(e.target.closest('[data-gnext]')){
+  var ok = giftOk();
+  closePool();
+  if(ok && window.SVBRIDGE && window.SVBRIDGE.openCheckout){ window.SVBRIDGE.openCheckout(); }
+  else { location.hash = '#shop'; }
+}
+});
 function closePool(){
 pg.classList.remove('on');
 pg.setAttribute('aria-hidden', 'true');
-document.body.style.overflow = '';
+// 商店视图开着时别把 body 滚动放开，否则背景会跟着滚
+var sv=document.getElementById('shopView');
+document.body.style.overflow = (sv && sv.classList.contains('on')) ? 'hidden' : '';
 }
 document.getElementById('pgX').addEventListener('click', closePool);
 document.getElementById('pgBack').addEventListener('click', closePool);
@@ -1237,20 +1400,50 @@ var v=total(), n=count(), t=tierOf(v);
 document.getElementById('svSum').textContent=money(v);
 document.getElementById('svBar').classList.toggle('on', document.getElementById('shopView').classList.contains('on'));
 var hint=document.getElementById('svHint');
+var hasG=(typeof GIFT!=='undefined'&&GIFT);
+var gOk=hasG&&t>=0&&GIFT.tier===t;
 if(n===0){hint.innerHTML='Add '+D+'50 to unlock your first gift pool';}
 else if(t<0){hint.innerHTML='Add '+money(TIER_MIN[0]-v)+' more to unlock the <em>'+D+'30 gift pool</em>';}
-else if(t<3){
-var need=TIER_MIN[t+1]-v;
-hint.innerHTML='Unlocked <em>'+D+TIER_GIFT[t]+' pool</em> — '+money(need)+' more unlocks '+D+TIER_GIFT[t+1];
-}else{
-hint.innerHTML='Top tier unlocked <em>'+D+'300 pool</em>';
-}
+else if(gOk){hint.innerHTML='🎁 Gift picked: <em>'+escT(GIFT.n)+'</em> ✓';}
+else if(hasG){hint.innerHTML='<button type="button" class="sv-hintbtn" data-giftgo="1">🎁 Pick a bigger gift →</button>';}
+else{hint.innerHTML='<button type="button" class="sv-hintbtn" data-giftgo="1">🎁 Pick your '+D+TIER_GIFT[t]+' gift →</button>';}
 var lh=document.getElementById('svLHint');
 var lt=tierOf(v);
 if(lt<0){lh.innerHTML='Add '+money(TIER_MIN[0]-v)+' more to unlock the '+D+'30 gift pool.';}
+else if(gOk){lh.innerHTML='You unlocked the <em>'+D+TIER_GIFT[lt]+' gift pool</em> and picked <em>'+escT(GIFT.n)+'</em>.';}
 else if(lt===3){lh.innerHTML='You have unlocked the <em>'+D+'300 gift pool</em> — pick any piece from it.';}
 else{lh.innerHTML='You have unlocked the <em>'+D+TIER_GIFT[lt]+' gift pool</em>. '+money(TIER_MIN[lt+1]-v)+' more unlocks '+D+TIER_GIFT[lt+1]+'.';}
+checkUnlock(t);
 }
+
+/* 金额跨过新档位时弹一次"去挑礼品"，已经选好对应档位的不打扰 */
+var lastTier=-2, giftPopTier=-1;
+function checkUnlock(t){
+if(lastTier===-2){lastTier=t;return;}
+if(t>lastTier&&t>=0&&!(typeof GIFT!=='undefined'&&GIFT&&GIFT.tier===t)){openGiftPop(t);}
+lastTier=t;
+}
+function openGiftPop(t){
+var pop=document.getElementById('giftPop'); if(!pop)return;
+giftPopTier=t;
+document.getElementById('gpLab').textContent=((TIERS[t]&&TIERS[t].lab)||('Pool '+(t+1)))+' unlocked';
+document.getElementById('gpTtl').textContent='You unlocked the '+D+TIER_GIFT[t]+' gift pool';
+document.getElementById('gpTxt').innerHTML='Your order has reached <b>'+D+TIER_MIN[t]+'</b>. Pick any piece you like from this pool — it ships free with your order.';
+pop.classList.add('on');
+}
+function closeGiftPop(){var pop=document.getElementById('giftPop');if(pop)pop.classList.remove('on');}
+function goPickGift(t){
+closeGiftPop();
+['svM','svL','svD'].forEach(function(k){var el=document.getElementById(k);if(el)el.classList.remove('on');});
+var vid=document.querySelector('#svDVideo video'); if(vid){try{vid.pause();}catch(e){}}
+if(typeof openPool==='function'){openPool(t);}
+}
+document.getElementById('gpGo').onclick=function(){goPickGift(giftPopTier);};
+document.getElementById('gpLater').onclick=closeGiftPop;
+document.getElementById('giftPop').addEventListener('click',function(e){if(e.target===this)closeGiftPop();});
+document.getElementById('svBar').addEventListener('click',function(e){
+if(e.target.closest('[data-giftgo]')){var t=tierOf(total());if(t>=0)goPickGift(t);}
+});
 
 document.getElementById('svOpen').onclick=function(){
 var box=document.getElementById('svList');
@@ -1344,12 +1537,23 @@ function openCheckout(){
 var keys=Object.keys(cart);
 if(!keys.length){toast('Your list is empty');return;}
 coIdem=newIdem();
-document.getElementById('coItems').innerHTML=keys.map(function(k){
+var rowsHtml=keys.map(function(k){
 var p=byId(k);if(!p)return '';
 return '<div class="co-it"><div class="ph">'+(p.img?'<img src="'+p.img+'" alt="">':'<b>'+p.ab+'</b>')+'</div>'
 +'<div class="nm">'+p.n+'<div style="color:#9CB6A6;font-size:11.5px">Qty '+cart[k]+'</div></div>'
 +'<div class="pr">'+money(p.p*cart[k])+'</div></div>';
 }).join('');
+/* 已选礼品：金额对不上就明说，别让买家以为礼品已经算进订单 */
+var hasG=(typeof GIFT!=='undefined'&&GIFT);
+if(hasG){
+var gok=(tierOf(total())===GIFT.tier);
+var sub=gok?'Free gift · ships with your order'
+  :(giftShort()>0?('Add '+money(giftShort())+' more to unlock this gift'):'Your order unlocks a bigger pool — pick another gift');
+rowsHtml+='<div class="co-it"><div class="ph">'+(GIFT.img?'<img src="'+escT(GIFT.img)+'" alt="">':'<b>🎁</b>')+'</div>'
++'<div class="nm">'+escT(GIFT.n)+'<div style="color:'+(gok?'#7FD3A0':'#FFB4A8')+';font-size:11.5px">'+sub+'</div></div>'
++'<div class="pr">Free</div></div>';
+}
+document.getElementById('coItems').innerHTML=rowsHtml;
 var v=total();
 document.getElementById('coSub').textContent=money(v);
 document.getElementById('coTotal').textContent=money(v);
@@ -1375,6 +1579,7 @@ name:coVal('coName'),email:coVal('coMail'),phone:coVal('coPhone'),
 addr:coVal('coAddr'),addr2:coVal('coAddr2'),city:coVal('coCity'),
 state:coVal('coState'),zip:coVal('coZip'),country:coVal('coCountry'),
 note:coVal('coNoteP'),idem:coIdem,
+gift:(typeof GIFT!=='undefined'&&GIFT&&tierOf(total())===GIFT.tier)?{id:GIFT.id}:null,
 items:Object.keys(cart).map(function(k){return {id:k,q:cart[k]};})
 };
 if(!body.name||!body.email||!body.addr||!body.city){err.textContent='Please fill name, email, address and city.';return;}
@@ -1389,7 +1594,7 @@ coOrder=d;
 coIdem=newIdem();
 if(d.order_note)window.__svNote=d.order_note;
 if(d.support_email)window.__svMail=d.support_email;
-coDone(d.order.id,d.order.total);
+coDone(d);
 })['catch'](function(e){
 err.textContent=e.message||'Something went wrong, please retry.';
 })['finally'](function(){
@@ -1397,16 +1602,21 @@ coBusy=false;btn.disabled=false;btn.firstChild.textContent='Submit request';
 });
 };
 
-function coDone(no,total){
+function coDone(d){
+var no=d.order.id, total=d.order.total;
 document.getElementById('coNo2').textContent=no;
 coRemember(no);
 document.getElementById('coTotal2').textContent=total?money(total):'';
 var tip=(window.__svNote||'We have received your order request. Please contact us to get your payment link.')
 +'<br>Keep your order number <b>'+no+'</b> — you can check the status any time under <b>Track order</b>.';
+if(d.gift_ignored){
+tip+='<br><span style="color:#FFB4A8">Your gift selection was not saved with this order. Please contact us to confirm which gift you would like.</span>';
+}
 if(window.__svMail){tip+='<br>Questions or payment? <a href="mailto:'+window.__svMail+'">'+window.__svMail+'</a>';}
 else{tip+='<br>We will email your payment link within 1 business day.';}
 document.getElementById('coDoneTip').innerHTML=tip;
 cart={};save();
+if(typeof GIFT!=='undefined'){GIFT=null;saveGift();}
 if(typeof render==='function'){render();sync();}
 coShow('coStep3');
 }
@@ -1461,18 +1671,32 @@ fetch(API+'/api/track?'+qs.replace(/^&/,''))
 var o=d.order;
 var map={pending:'Order received',claimed:'We have contacted you',paid:'Payment confirmed',shipped:'Shipped',done:'Completed',cancelled:'Cancelled'};
 var h='<span class="st">'+(map[o.status]||o.status)+'</span>';
-h+='<div>Order <b>'+o.id+'</b> · '+money(o.total)+'</div>';
+h+='<div>Order <b>'+escT(o.id)+'</b> · '+money(o.total)+'</div>';
+if(o.pay_link&&(o.status==='pending'||o.status==='claimed')){
+h+='<div style="margin-top:10px"><a class="tk-pay" href="'+escT(o.pay_link)+'" target="_blank" rel="noopener"><span>Pay now</span><span>→</span></a></div>'
++'<div style="margin-top:5px;font-size:11px;color:#9CB6A6;line-height:1.5">Payment link from Style Vault. Please check the amount matches your order total before paying.</div>';
+}
+if(o.items&&o.items.length){
+h+='<div class="tk-items">'+o.items.map(function(it){
+return '<div class="tk-it">'+(it.img?'<img src="'+escT(it.img)+'" alt="">':'<div class="tk-ph"></div>')
++'<div class="tk-n">'+escT(it.n)+'</div><div class="tk-p">'+money(it.p)+' × '+it.q+'</div></div>';
+}).join('')+'</div>';
+}
+if(o.gift){
+h+='<div class="tk-gift">'+(o.gift.img?'<img src="'+escT(o.gift.img)+'" alt="">':'<div class="tk-ph"></div>')
++'<div class="tk-n">🎁 '+escT(o.gift.n)+'</div><div class="tk-p">Free gift</div></div>';
+}
 if(o.shipped_at||o.tracking){
 var nums=normTracking(o.tracking);
-var shown=nums?nums.split('\n').map(function(x){return '<b>'+x+'</b>';}).join('<br>'):'—';
-h+='<div style="margin-top:6px">Carrier: '+(o.carrier||'—')+'<br>Tracking: '+shown+'</div>';
+var shown=nums?nums.split('\n').map(function(x){return '<b>'+escT(x)+'</b>';}).join('<br>'):'—';
+h+='<div style="margin-top:6px">Carrier: '+escT(o.carrier||'—')+'<br>Tracking: '+shown+'</div>';
 if(nums){
 var arr=nums.split('\n');
 if(arr.length===1){
 h+='<div style="margin-top:6px"><a href="https://t.17track.net/en#nums='+encodeURIComponent(arr[0])+'" target="_blank" rel="noopener">Track on 17TRACK ↗</a></div>';
 }else{
 // 多个号：每个号独立链接（最可靠），另附空格分隔的批量链接
-var links=arr.map(function(n,i){return '<a href="https://t.17track.net/en#nums='+encodeURIComponent(n)+'" target="_blank" rel="noopener">#'+(i+1)+' '+n+' ↗</a>';}).join('<br>');
+var links=arr.map(function(n,i){return '<a href="https://t.17track.net/en#nums='+encodeURIComponent(n)+'" target="_blank" rel="noopener">#'+(i+1)+' '+escT(n)+' ↗</a>';}).join('<br>');
 h+='<div style="margin-top:6px;line-height:1.9">'+links+'</div>';
 h+='<div style="margin-top:6px"><a href="https://t.17track.net/en#nums='+encodeURIComponent(arr.join(' '))+'" target="_blank" rel="noopener">Track all '+arr.length+' on 17TRACK ↗</a></div>';
 }
@@ -1485,6 +1709,17 @@ box.innerHTML=h;
 var m=(e&&e.message)||'';
 err.textContent=(m==='Not found'||m.indexOf('没有找到')>=0)?'We could not find an order with that number or email. Please check and try again.':(m||'Lookup failed');
 });
+};
+
+/* 桥：礼品池页面在另一个脚本里，需要读购物金额和打开结账 */
+window.SVBRIDGE={
+total:total,
+count:count,
+tierOf:tierOf,
+tierMin:function(){return TIER_MIN;},
+tierGift:function(){return TIER_GIFT;},
+sync:sync,
+openCheckout:openCheckout
 };
 
 function route(){
