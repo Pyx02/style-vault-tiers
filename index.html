@@ -290,7 +290,7 @@ background:var(--redL);margin-right:7px;vertical-align:1px;box-shadow:0 0 8px rg
 
   .sv-wrap{padding:12px 16px 0}
   .sv-grid{gap:10px}
-  .sv-tag{max-width:calc(100% - 18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8.5px;padding:3px 7px}
+  .sv-tag{margin-top:6px;padding-top:5px}
   .sv-nm{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .sv-prow{margin-top:7px}
   .sv-plus{width:30px;height:30px;flex:0 0 30px}
@@ -707,9 +707,12 @@ background:radial-gradient(70% 60% at 50% 18%,rgba(245,221,168,.14),transparent 
 .sv-ph b{position:relative;z-index:2;font-family:Georgia,serif;font-weight:400;font-size:38px;letter-spacing:.06em;
 color:rgba(245,221,168,.5)}
 .sv-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3}
-.sv-tag{position:absolute;top:9px;left:9px;z-index:4;font-size:9px;letter-spacing:.16em;text-transform:uppercase;
-font-weight:800;color:#F5DDA8;background:rgba(0,0,0,.46);border:1px solid rgba(245,221,168,.32);
-padding:4px 8px;border-radius:999px;backdrop-filter:blur(6px)}
+.sv-tag{display:block;margin-top:8px;padding-top:7px;border-top:1px solid rgba(227,185,100,.12);
+font-size:10px;line-height:1.3;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+color:rgba(245,221,168,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-tag.md{font-size:9px;letter-spacing:.06em}
+.sv-tag.sm{font-size:8px;letter-spacing:.04em}
+.sv-tag.xs{font-size:7.5px;letter-spacing:0}
 .sv-body{padding:12px 13px 14px}
 .sv-name{font-size:12.5px;font-weight:700;color:#F7EBD9;line-height:1.35;
 display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
@@ -818,6 +821,10 @@ background:linear-gradient(150deg,#1B4634,#0C2418);border:1px solid rgba(227,185
 .li-x{width:26px;height:26px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
 color:#9CB6A6;border:1px solid rgba(247,235,217,.16);font-size:12px}
 .li-x:hover{color:#F7EBD9;border-color:rgba(227,185,100,.5)}
+.li-step{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.li-step button{width:24px;height:24px;border-radius:7px;border:1px solid rgba(227,185,100,.35);color:#E3B964;font-size:15px;line-height:1;display:grid;place-items:center}
+.li-step button:hover{background:rgba(227,185,100,.14);border-color:#E3B964}
+.li-step b{min-width:16px;text-align:center;font-size:12px;color:#F7EBD9;font-variant-numeric:tabular-nums}
 .li-sum{display:flex;align-items:center;justify-content:space-between;padding:16px 0 4px;
 border-top:1px solid rgba(227,185,100,.26);margin-top:8px}
 .li-sum span{font-size:12px;color:#9CB6A6}
@@ -1023,8 +1030,8 @@ color:#E3B964;font-weight:800;transition:color .3s}
 <div class="co-card" role="dialog" aria-modal="true">
 <button class="co-x" id="coX" aria-label="Close">✕</button>
 <div class="co-lab">Checkout</div>
-<div class="co-ttl" id="coTtl">Your order</div>
-<div class="co-sub" id="coShipNote">Free worldwide shipping · Dispatched within 2–4 business days</div>
+<div class="co-ttl" id="coTtl">Order request</div>
+<div class="co-sub" id="coShipNote">No payment taken here · We will email your payment link within 1 business day</div>
 
 <div id="coStep1">
 <div class="co-items" id="coItems"></div>
@@ -1043,12 +1050,12 @@ color:#E3B964;font-weight:800;transition:color .3s}
 <div><label>ZIP / Postal code</label><input id="coZip" autocomplete="postal-code"></div>
 <div><label>Note (optional)</label><input id="coNoteP" placeholder="Gift note or request"></div>
 </div>
-<button class="co-go" id="coSubmit"><span>Place order</span><span>→</span></button>
+<button class="co-go" id="coSubmit"><span>Submit request</span><span>→</span></button>
 <div class="co-err" id="coErr"></div>
 </div>
 
 <div id="coStep3" style="display:none">
-<div class="co-sub" style="margin-bottom:6px">Thanks! Your order is in.</div>
+<div class="co-sub" style="margin-bottom:6px">Request received.</div>
 <div class="co-row"><span>Order number</span><span style="display:flex;align-items:center;gap:8px"><b id="coNo2">—</b><button type="button" id="coCp2" class="co-cp">Copy</button></span></div>
 <div class="co-row"><span>Total</span><b id="coTotal2">—</b></div>
 <div class="co-tip" id="coDoneTip"></div>
@@ -1084,6 +1091,12 @@ var cart={}, cat='all', cur=null;
 try{cart=JSON.parse(localStorage.getItem('sv_cart')||'{}')||{};}catch(e){cart={};}
 function save(){try{localStorage.setItem('sv_cart',JSON.stringify(cart));}catch(e){}}
 function byId(id){for(var i=0;i<PRODUCTS.length;i++){if(PRODUCTS[i].id===id)return PRODUCTS[i];}return null;}
+function tagHtml(p){
+var t=pathOf(p)||'';
+var w=0;for(var i=0;i<t.length;i++)w+=t.charCodeAt(i)>255?2:1;
+var cls=w>30?' xs':w>24?' sm':w>18?' md':'';
+return '<div class="sv-tag'+cls+'" title="'+t+'">'+t+'</div>';
+}
 function money(n){return D+(Math.round(n*100)/100).toFixed(2);}
 function total(){var s=0;for(var k in cart){var p=byId(k);if(p)s+=p.p*cart[k];}return s;}
 function count(){var n=0;for(var k in cart)n+=cart[k];return n;}
@@ -1125,11 +1138,10 @@ g.innerHTML='<div class="sv-empty">'+msg+'</div>';return;
 g.innerHTML=list.map(function(p){
 return '<article class="sv-card" data-id="'+p.id+'">'
 +'<div class="sv-ph">'+(p.img?'<img src="'+p.img+'" alt="'+p.n+'" loading="lazy">':'<b>'+p.ab+'</b>')+'</div>'
-+'<span class="sv-tag">'+pathOf(p)+'</span>'
 +'<div class="sv-body"><div class="sv-name">'+p.n+'</div>'
 +'<div class="sv-prow"><span class="sv-price">'+money(p.p)+'</span>'
 +'<button class="sv-add'+(cart[p.id]?' in':'')+'" data-add="'+p.id+'" aria-label="Add to list">'+(cart[p.id]?'✓':'+')+'</button>'
-+'</div></div></article>';
++'</div>'+tagHtml(p)+'</div></article>';
 }).join('');
 }
 function labelOf(k){for(var i=0;i<CATS.length;i++){if(CATS[i].k===k)return CATS[i].n;}return k||'Uncategorised';}
@@ -1248,6 +1260,7 @@ else{box.innerHTML=keys.map(function(k){
 var p=byId(k); if(!p)return '';
 return '<div class="li-row"><div class="li-ph">'+(p.img?'<img src="'+p.img+'" alt="">':'<b>'+p.ab+'</b>')+'</div>'
 +'<div class="li-mid"><div class="li-n">'+p.n+'</div><div class="li-p">'+money(p.p)+' × '+cart[k]+'</div></div>'
++'<div class="li-step"><button type="button" data-dec="'+k+'" aria-label="Decrease quantity">−</button><b>'+cart[k]+'</b><button type="button" data-inc="'+k+'" aria-label="Increase quantity">+</button></div>'
 +'<button class="li-x" data-del="'+k+'">✕</button></div>';
 }).join('');}
 document.getElementById('svLSum').textContent=money(total());
@@ -1255,6 +1268,10 @@ sync();
 document.getElementById('svL').classList.add('on');
 };
 document.getElementById('svList').addEventListener('click',function(e){
+var inc=e.target.closest('[data-inc]');
+if(inc){var ik=inc.getAttribute('data-inc');if(cart[ik])cart[ik]++;save();render();sync();document.getElementById('svOpen').click();return;}
+var dec=e.target.closest('[data-dec]');
+if(dec){var dk=dec.getAttribute('data-dec');if(cart[dk]){cart[dk]--;if(cart[dk]<=0)delete cart[dk];}save();render();sync();document.getElementById('svOpen').click();return;}
 var d=e.target.closest('[data-del]'); if(!d)return;
 delete cart[d.getAttribute('data-del')];save();render();sync();
 document.getElementById('svOpen').click();
@@ -1271,7 +1288,7 @@ a.addEventListener('click',function(e){e.preventDefault();openTrack();});
 
 /* ---------- 结账与支付 ---------- */
 var API=(window.SV_CATALOG||'').replace(/\/+$/,'');
-var SHIP_NOTE='Free worldwide shipping · Dispatched within 2–4 business days';
+var SHIP_NOTE='No payment taken here · We will email your payment link within 1 business day';
 var coOrder=null, coBusy=false;
 var COUNTRIES=['United States','United Kingdom','Canada','Australia','New Zealand','Ireland','Germany','France','Netherlands','Belgium','Spain','Italy','Portugal','Switzerland','Austria','Sweden','Norway','Denmark','Finland','Poland','Czechia','Greece','Turkey','Israel','United Arab Emirates','Saudi Arabia','Mexico','Brazil','Chile','Argentina','Japan','South Korea','Singapore','Malaysia','Thailand','Vietnam','Philippines','Indonesia','India','South Africa','China','Hong Kong SAR','Taiwan, China','Other'];
 
@@ -1364,7 +1381,7 @@ if(!body.name||!body.email||!body.addr||!body.city){err.textContent='Please fill
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email)){err.textContent='That email does not look right.';return;}
 if(!API){err.textContent='Checkout is not connected yet — the store backend address is missing.';return;}
 coBusy=true;
-var btn=this;btn.disabled=true;btn.firstChild.textContent='Placing order…';
+var btn=this;btn.disabled=true;btn.firstChild.textContent='Submitting…';
 fetch(API+'/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
 .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d&&d.error)||'Order failed');return d;});})
 .then(function(d){
@@ -1376,7 +1393,7 @@ coDone(d.order.id,d.order.total);
 })['catch'](function(e){
 err.textContent=e.message||'Something went wrong, please retry.';
 })['finally'](function(){
-coBusy=false;btn.disabled=false;btn.firstChild.textContent='Place order';
+coBusy=false;btn.disabled=false;btn.firstChild.textContent='Submit request';
 });
 };
 
@@ -1384,9 +1401,10 @@ function coDone(no,total){
 document.getElementById('coNo2').textContent=no;
 coRemember(no);
 document.getElementById('coTotal2').textContent=total?money(total):'';
-var tip=(window.__svNote||'We have received your order. Our team will email you shortly with payment instructions.')
+var tip=(window.__svNote||'We have received your order request. Please contact us to get your payment link.')
 +'<br>Keep your order number <b>'+no+'</b> — you can check the status any time under <b>Track order</b>.';
-if(window.__svMail){tip+='<br>Questions? <a href="mailto:'+window.__svMail+'">'+window.__svMail+'</a>';}
+if(window.__svMail){tip+='<br>Questions or payment? <a href="mailto:'+window.__svMail+'">'+window.__svMail+'</a>';}
+else{tip+='<br>We will email your payment link within 1 business day.';}
 document.getElementById('coDoneTip').innerHTML=tip;
 cart={};save();
 if(typeof render==='function'){render();sync();}
