@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pyx02.github.io/style-vault-tiers/sitemap.xml
