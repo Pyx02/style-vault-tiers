@@ -357,9 +357,17 @@ border:1px solid rgba(247,235,217,.2);background:rgba(4,16,11,.45);transition:.1
 .svd-stock b{color:#7FD3A0}
 .svd-stock.low b{color:#E3B964}
 .svd-stock.out b{color:#FFB4A8}
+.svd-chart-hint{color:#7E9685;font-weight:500;letter-spacing:0;text-transform:none;font-size:9.5px}
+.svd-chart{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.svd-chart img{width:88px;height:88px;object-fit:cover;object-position:top;border-radius:9px;border:1px solid rgba(227,185,100,.28);background:rgba(4,16,11,.5);cursor:zoom-in;transition:transform .18s,border-color .18s}
+.svd-chart img:hover{border-color:#E3B964;transform:translateY(-2px)}
+.chartzoom{position:fixed;inset:0;z-index:400;display:none;place-items:center;padding:20px;background:rgba(6,18,12,.92);cursor:zoom-out}
+.chartzoom.on{display:grid}
+.chartzoom img{max-width:100%;max-height:92vh;object-fit:contain;border-radius:10px;box-shadow:0 24px 70px -20px rgba(0,0,0,.7)}
+.chartzoom .czx{position:absolute;top:16px;right:18px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#F7EBD9;background:rgba(247,235,217,.1);border:1px solid rgba(247,235,217,.25)}
 .sv-tag{min-height:29px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 
-/* 查单：时间线 / 金额 / 退款 */
+/* 查单：时间线 / 金额 */
 .tk-tl{margin-top:12px;border-top:1px solid rgba(247,235,217,.09);padding-top:10px}
 .tk-tl-i{position:relative;padding:0 0 10px 18px;font-size:11.5px;color:#9CB6A6;line-height:1.5}
 .tk-tl-i::before{content:"";position:absolute;left:2px;top:5px;width:7px;height:7px;border-radius:50%;background:#E3B964;box-shadow:0 0 0 3px rgba(227,185,100,.16)}
@@ -371,9 +379,6 @@ border:1px solid rgba(247,235,217,.2);background:rgba(4,16,11,.45);transition:.1
 .tk-money{margin-top:10px;padding:9px 11px;border-radius:10px;background:rgba(4,16,11,.4);border:1px solid rgba(247,235,217,.08);font-size:11.5px}
 .tk-money div{display:flex;justify-content:space-between;padding:2px 0;color:#9CB6A6}
 .tk-money b{color:#F7EBD9;font-weight:600}
-.tk-refund{margin-top:10px;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,180,168,.32);background:rgba(194,57,56,.12);font-size:11.5px;color:#FFE1DA}
-.tk-refund b{color:#F5DDA8}
-
 /* 信任区扩展 / 买家秀 / 页脚客服 */
 .trust-extra{display:contents}
 .showcase{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
@@ -1318,10 +1323,15 @@ color:#E3B964;font-weight:800;transition:color .3s}
 <div class="svd-vlabel">Select size</div>
 <div class="svd-sizes" id="svDSizes"></div>
 </div>
+<div id="svDChartWrap" style="display:none">
+<div class="svd-vlabel">Size chart <span class="svd-chart-hint">· tap to zoom</span></div>
+<div class="svd-chart" id="svDChart"></div>
+</div>
 <div class="svd-stock" id="svDStock"></div>
 <button class="svd-go" id="svDGo"></button>
 </div>
 </div></div>
+<div class="chartzoom" id="chartZoom" aria-hidden="true"><button class="czx" id="chartZoomX" aria-label="Close">✕</button><img id="chartZoomImg" alt="Size chart"></div>
 <div class="co" id="co">
 <div class="co-card" role="dialog" aria-modal="true">
 <button class="co-x" id="coX" aria-label="Close">✕</button>
@@ -1499,6 +1509,14 @@ if(p.sizes&&p.sizes.length){
 }else{
   dSize='';szWrap.style.display='none';szBox.innerHTML='';
 }
+/* 尺码表图片专栏 */
+var chWrap=document.getElementById('svDChartWrap'), chBox=document.getElementById('svDChart');
+if(p.size_chart&&p.size_chart.length){
+  chBox.innerHTML=p.size_chart.slice(0,4).map(function(u){return '<img src="'+escT(u)+'" alt="Size chart" loading="lazy" data-chart="'+escT(u)+'">';}).join('');
+  chWrap.style.display='';
+}else{
+  chWrap.style.display='none';chBox.innerHTML='';
+}
 var st=document.getElementById('svDStock');
 if(st){
   if(Number(p.stock)===0){st.className='svd-stock out';st.innerHTML='<b>Sold out</b> — restocking soon. Contact us to get notified.';}
@@ -1562,6 +1580,16 @@ dSize=b.getAttribute('data-size');
 [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
 paintD();
 });
+/* 尺码表放大查看 */
+var chartZoom=document.getElementById('chartZoom'),chartZoomImg=document.getElementById('chartZoomImg');
+function closeChartZoom(){chartZoom.classList.remove('on');chartZoom.setAttribute('aria-hidden','true');chartZoomImg.src='';}
+document.getElementById('svDChart').addEventListener('click',function(e){
+var im=e.target.closest('img[data-chart]'); if(!im)return;
+chartZoomImg.src=im.getAttribute('data-chart');chartZoom.classList.add('on');chartZoom.setAttribute('aria-hidden','false');
+});
+chartZoom.addEventListener('click',closeChartZoom);
+document.getElementById('chartZoomX').addEventListener('click',function(e){e.stopPropagation();closeChartZoom();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&chartZoom.classList.contains('on'))closeChartZoom();});
 document.getElementById('svDGo').onclick=function(){
 if(!dCur)return;
 var p=byId(dCur); if(!p)return;
@@ -2018,12 +2046,6 @@ h+='<div class="tk-money">'
 +'<div><span>Subtotal</span><b>'+money(o.subtotal||0)+'</b></div>'
 +'<div><span>Shipping</span><b>'+(Number(o.shipping)>0?money(o.shipping):'Free')+'</b></div>'
 +'<div><span>Total</span><b>'+money(o.total||0)+'</b></div></div>';
-if(o.refund&&o.refund.status&&o.refund.status!=='none'){
-var rmap={requested:'Refund requested',approved:'Refund approved — being processed',rejected:'Refund request declined',refunded:'Refunded'};
-h+='<div class="tk-refund"><b>'+escT(rmap[o.refund.status]||o.refund.status)+'</b>'
-+(Number(o.refund.amount)>0?' · '+money(o.refund.amount):'')
-+(o.refund.reason?'<br>'+escT(o.refund.reason):'')+'</div>';
-}
 if(o.shipped_at||o.tracking){
 var nums=normTracking(o.tracking);
 var shown=nums?nums.split('\n').map(function(x){return '<b>'+escT(x)+'</b>';}).join('<br>'):'—';
@@ -2097,7 +2119,8 @@ if(!d||!Array.isArray(d.products))return false;
 var list=d.products.filter(function(p){return p&&p.off!==true;}).map(function(p){
 var stock=(p.stock===undefined||p.stock===null)?-1:Number(p.stock);
 var sizes=Array.isArray(p.sizes)?p.sizes.filter(function(x){return typeof x==='string'&&x.trim();}).slice(0,12):[];
-return {id:String(p.id),n:p.n||'Untitled',p:Number(p.p)||0,c:p.cat||p.c||'',cat:p.cat||p.c||'',sub:p.sub||'',ab:(p.ab||(p.n||'?').slice(0,2)).toUpperCase(),d:p.d||'',img:p.img||'',thumb:p.thumb||p.img||'',imgs:(Array.isArray(p.imgs)&&p.imgs.length?p.imgs.slice(0,6):(p.img?[p.img]:[])),video:p.video||'',stock:stock,sold:Number(p.sold)||0,sizes:sizes,upd:p.updated_at||''};
+var sizeChart=Array.isArray(p.size_chart)?p.size_chart.filter(function(x){return typeof x==='string'&&x.trim();}).slice(0,4):[];
+return {id:String(p.id),n:p.n||'Untitled',p:Number(p.p)||0,c:p.cat||p.c||'',cat:p.cat||p.c||'',sub:p.sub||'',ab:(p.ab||(p.n||'?').slice(0,2)).toUpperCase(),d:p.d||'',img:p.img||'',thumb:p.thumb||p.img||'',imgs:(Array.isArray(p.imgs)&&p.imgs.length?p.imgs.slice(0,6):(p.img?[p.img]:[])),video:p.video||'',stock:stock,sold:Number(p.sold)||0,sizes:sizes,size_chart:sizeChart,upd:p.updated_at||''};
 });
 if(!list.length)return false;
 PRODUCTS=list;window.__svErr='';if(window.__hideLoad)window.__hideLoad();render();if(typeof sync==='function')sync();
