@@ -463,7 +463,7 @@ font-size:12.5px;font-weight:700;color:#F7EBD9;border:1px solid rgba(247,235,217
 <div class="trust">
 <div class="tr"><div class="ic">🏭</div><div><b>Factory direct</b><span>No middlemen — we ship from the workshop floor.</span></div></div>
 <div class="tr"><div class="ic">🎁</div><div><b>Pick-any pool, not a bundle</b><span>Spend unlocks a pick-any pool — you choose the one item above the min value.</span></div></div>
-<div class="tr"><div class="ic">✈️</div><div><b>Worldwide shipping</b><span>Tracked parcels, 7–14 days to most countries.</span></div></div>
+<div class="tr"><div class="ic">✈️</div><div><b id="shipTrustB">Worldwide shipping</b><span id="shipTrustTxt">Tracked parcels, 7–14 days to most countries.</span></div></div>
 <div class="trust-extra" id="trustExtra"></div>
 </div>
 </section>
@@ -1342,8 +1342,9 @@ color:#E3B964;font-weight:800;transition:color .3s}
 <div id="coStep1">
 <div class="co-items" id="coItems"></div>
 <div class="co-row"><span>Subtotal</span><b id="coSub">$0.00</b></div>
-<div class="co-row"><span>Shipping</span><b>Free</b></div>
+<div class="co-row"><span>Shipping</span><b id="coShip">—</b></div>
 <div class="co-row big"><span>Total</span><b id="coTotal">$0.00</b></div>
+<div id="coShipMsg" style="display:none;font-size:11.5px;line-height:1.5;margin:-4px 0 10px;color:#9CB6A6"></div>
 <div class="co-form">
 <div><label>Full name</label><input id="coName" autocomplete="name" placeholder="Jane Doe"></div>
 <div><label>Email</label><input id="coMail" autocomplete="email" placeholder="you@email.com"></div>
@@ -1363,6 +1364,7 @@ color:#E3B964;font-weight:800;transition:color .3s}
 <div id="coStep3" style="display:none">
 <div class="co-sub" style="margin-bottom:6px">Request received.</div>
 <div class="co-row"><span>Order number</span><span style="display:flex;align-items:center;gap:8px"><b id="coNo2">—</b><button type="button" id="coCp2" class="co-cp">Copy</button></span></div>
+<div class="co-row"><span>Shipping</span><b id="coShip2">—</b></div>
 <div class="co-row"><span>Total</span><b id="coTotal2">—</b></div>
 <div class="co-tip" id="coDoneTip"></div>
 <button class="co-go" id="coDoneBtn" style="margin-top:16px"><span>Keep shopping</span><span>→</span></button>
@@ -1731,12 +1733,117 @@ a.addEventListener('click',function(e){e.preventDefault();openTrack();});
 var API=(window.SV_CATALOG||'').replace(/\/+$/,'');
 var SHIP_NOTE='No payment taken here · We will email your payment link within 1 business day';
 var coOrder=null, coBusy=false;
-var COUNTRIES=['United States','United Kingdom','Canada','Australia','New Zealand','Ireland','Germany','France','Netherlands','Belgium','Spain','Italy','Portugal','Switzerland','Austria','Sweden','Norway','Denmark','Finland','Poland','Czechia','Greece','Turkey','Israel','United Arab Emirates','Saudi Arabia','Mexico','Brazil','Chile','Argentina','Japan','South Korea','Singapore','Malaysia','Thailand','Vietnam','Philippines','Indonesia','India','South Africa','China','Hong Kong SAR','Taiwan, China','Other'];
+/* 国家列表、不发货名单、包邮文案都以服务端 /api/shipping/config 为准；
+   下面是接口读不到时的兜底（老版本 Worker 或临时网络错误），保证结账页不会变成空下拉框。 */
+var SHIP_CFG={
+countries:[['US','United States'],['GB','United Kingdom'],['CA','Canada'],['AU','Australia'],['NZ','New Zealand'],['IE','Ireland'],['DE','Germany'],['FR','France'],['NL','Netherlands'],['BE','Belgium'],['ES','Spain'],['IT','Italy'],['PT','Portugal'],['CH','Switzerland'],['AT','Austria'],['SE','Sweden'],['NO','Norway'],['DK','Denmark'],['FI','Finland'],['PL','Poland'],['CZ','Czechia'],['GR','Greece'],['TR','Turkey'],['IL','Israel'],['AE','United Arab Emirates'],['SA','Saudi Arabia'],['MX','Mexico'],['BR','Brazil'],['CL','Chile'],['AR','Argentina'],['JP','Japan'],['KR','South Korea'],['SG','Singapore'],['MY','Malaysia'],['TH','Thailand'],['VN','Vietnam'],['PH','Philippines'],['ID','Indonesia'],['IN','India'],['ZA','South Africa'],['CN','China'],['HK','Hong Kong SAR, China'],['TW','Taiwan, China'],['MO','Macao SAR, China']].map(function(x){return {c:x[0],n:x[1]};}),
+blocked:[],
+banner:{mode:'free',text:'Free worldwide shipping',free_over_min:null}
+};
+function buildCountrySelect(){
+var sel=document.getElementById('coCountry'); if(!sel)return;
+var cur=sel.value||'';
+var list=(SHIP_CFG.countries||[]).slice().sort(function(a,b){return a.n<b.n?-1:(a.n>b.n?1:0);});
+sel.innerHTML='<option value="">Select country / region</option>'+list.map(function(x){return '<option value="'+escT(x.c)+'">'+escT(x.n)+'</option>';}).join('');
+if(cur){sel.value=cur; if(sel.value!==cur)sel.value='';}
+}
+function applyShipBanner(b){
+if(!b||!b.text)return;
+var txt=String(b.text);
+var tb=document.getElementById('shipTrustB'), tt=document.getElementById('shipTrustTxt');
+if(tb)tb.textContent=txt;
+if(tt)tt.textContent=txt+' · Tracked parcels, 7–14 days to most countries.';
+var rep=function(el,oldS,newS){try{if(el&&el.getAttribute('content')&&el.getAttribute('content').indexOf(oldS)>=0)el.setAttribute('content',el.getAttribute('content').replace(oldS,newS));}catch(e){}};
+rep(document.querySelector('meta[name="description"]'),'Free worldwide shipping.',txt+'.');
+rep(document.querySelector('meta[property="og:description"]'),'Free worldwide shipping.',txt+'.');
+}
+function applyShipConfig(d){
+if(!d)return;
+var list=Array.isArray(d.countries)?d.countries:[];
+if(list.length){
+SHIP_CFG.countries=list.map(function(x){return {c:String(x.c||'').toUpperCase(),n:String(x.n||'')};}).filter(function(x){return x.c&&x.n;});
+}
+SHIP_CFG.blocked=(Array.isArray(d.blocked)?d.blocked:[]).map(function(x){return String(x).toUpperCase();});
+if(d.banner&&d.banner.text)SHIP_CFG.banner=d.banner;
+buildCountrySelect();
+applyShipBanner(SHIP_CFG.banner);
+}
+buildCountrySelect();
+if(API){
+fetch(API+'/api/shipping/config').then(function(r){return r.ok?r.json():null;}).then(function(d){
+if(d)applyShipConfig(d);
+})['catch'](function(){});
+}
 
-(function(){
-var sel=document.getElementById('coCountry');
-sel.innerHTML=COUNTRIES.map(function(c){return '<option>'+c+'</option>';}).join('');
-})();
+/* 结算页运费试算：按后台运费模板（商品分组 + 首件/续件 + 满额包邮）实时算给买家看 */
+var coQuoteSeq=0, coQuoteRes=null, coBlocked=false, coBlockMsg='';
+function shipBannerDefault(){
+var b=SHIP_CFG.banner||{};
+if(b.mode==='free')return 'Free';
+if(b.mode==='threshold'&&b.free_over_min!=null)return 'Free over '+money(Number(b.free_over_min)||0);
+return 'Calculated at checkout';
+}
+function coSetShip(shText,totalNum,msg,msgBad){
+var el=document.getElementById('coShip'); if(el)el.textContent=shText||'—';
+var t=document.getElementById('coTotal'); if(t)t.textContent=money(totalNum);
+var m=document.getElementById('coShipMsg');
+if(m){
+if(msg){m.style.display='';m.textContent=msg;m.style.color=msgBad?'#FFB4A8':'#9CB6A6';}
+else{m.style.display='none';m.textContent='';}
+}
+}
+function coSetBlocked(b,msg){
+coBlocked=!!b;
+var btn=document.getElementById('coSubmit');
+if(btn&&!coBusy){btn.disabled=!!b;btn.style.opacity=b?'.55':'';}
+var err=document.getElementById('coErr');
+if(b){coBlockMsg=msg||'';if(err)err.textContent=coBlockMsg;}
+else if(err&&coBlockMsg&&err.textContent===coBlockMsg){err.textContent='';coBlockMsg='';}
+}
+function coQuote(){
+var seq=++coQuoteSeq;
+var sub=total();
+var ccEl=document.getElementById('coCountry');
+var cc=ccEl?ccEl.value:'';
+coQuoteRes=null;
+if(!cc||!API){
+var txt=shipBannerDefault();
+var needCalc=(txt.indexOf('Calculated')>=0||txt.indexOf('over')>=0||txt.indexOf('from')>=0);
+coSetBlocked(false);
+coSetShip(txt,sub,needCalc?'Shipping is calculated from your country at checkout.':'',false);
+return;
+}
+var items=[];
+for(var k in cart){var p=byId(k);if(p&&cart[k]>0)items.push({id:baseId(k),qty:cart[k]});}
+if(!items.length){coSetBlocked(false);coSetShip(shipBannerDefault(),sub,'',false);return;}
+fetch(API+'/api/shipping/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({country_code:cc,items:items})})
+.then(function(r){return r.json();})
+.then(function(d){
+if(seq!==coQuoteSeq||!d)return;
+if(d.blocked){
+coSetShip('—',sub,d.message||'Sorry, we currently do not ship to this country.',true);
+coSetBlocked(true,d.message||'Sorry, we currently do not ship to this country.');
+return;
+}
+coSetBlocked(false);
+if(d.quoted===false){
+coSetShip(shipBannerDefault(),sub,'',false);
+return;
+}
+coQuoteRes=d;
+var sh=Number(d.shipping)||0;
+var tot=(d.total!=null&&!isNaN(Number(d.total)))?Number(d.total):(sub+sh);
+var msg='';
+if(d.free_over!=null&&Number(d.remaining)>0){msg='Add '+money(Number(d.remaining))+' more to get free shipping.';}
+else if(sh>0){msg='Shipping to '+(d.country_name||'your country')+'.';}
+else{msg='Free shipping to '+(d.country_name||'your country')+'.';}
+coSetShip(sh>0?money(sh):'Free',tot,msg,false);
+})['catch'](function(){
+if(seq!==coQuoteSeq)return;
+coSetBlocked(false);
+coSetShip(shipBannerDefault(),sub,'',false);
+});
+}
 
 /* ---------- 主题切换（圣诞 / 日常） ---------- */
 function applyTheme(theme,remember){
@@ -1899,11 +2006,13 @@ rowsHtml+='<div class="co-it"><div class="ph">'+(GIFT.img?'<img src="'+escT(GIFT
 document.getElementById('coItems').innerHTML=rowsHtml;
 var v=total();
 document.getElementById('coSub').textContent=money(v);
-document.getElementById('coTotal').textContent=money(v);
+coSetBlocked(false);
+document.getElementById('coShipMsg').style.display='none';
 document.getElementById('coErr').textContent='';
 coShow('coStep1');
 document.getElementById('co').classList.add('on');
 document.body.style.overflow='hidden';
+coQuote();
 }
 function closeCheckout(){
 document.getElementById('co').classList.remove('on');
@@ -1911,16 +2020,30 @@ document.body.style.overflow='';
 }
 document.getElementById('coX').onclick=closeCheckout;
 document.getElementById('co').addEventListener('click',function(e){if(e.target===this)closeCheckout();});
+(function(){
+var cs=document.getElementById('coCountry');
+if(!cs)return;
+cs.addEventListener('change',function(){
+var err=document.getElementById('coErr'); if(err)err.textContent='';
+coBlockMsg='';
+coSetBlocked(false);
+coQuote();
+});
+})();
 
 function coVal(id){return (document.getElementById(id).value||'').trim();}
 document.getElementById('coSubmit').onclick=function(){
 if(coBusy)return;
 var err=document.getElementById('coErr');
 err.textContent='';
+var ccSel=document.getElementById('coCountry');
+var ccCode=ccSel?ccSel.value:'';
+var ccName='';
+if(ccSel&&ccCode){var oi=ccSel.selectedIndex;ccName=(oi>=0&&ccSel.options[oi])?ccSel.options[oi].textContent:'';}
 var body={
 name:coVal('coName'),email:coVal('coMail'),phone:coVal('coPhone'),
 addr:coVal('coAddr'),addr2:coVal('coAddr2'),city:coVal('coCity'),
-state:coVal('coState'),zip:coVal('coZip'),country:coVal('coCountry'),
+state:coVal('coState'),zip:coVal('coZip'),country:ccName,country_code:ccCode,
 note:coVal('coNoteP'),idem:coIdem,
 gift:(typeof GIFT!=='undefined'&&GIFT&&tierOf(total())===GIFT.tier)?{id:GIFT.id}:null,
 items:Object.keys(cart).map(function(k){return {id:baseId(k),q:cart[k],size:sizeOfKey(k)};})
@@ -1928,6 +2051,8 @@ items:Object.keys(cart).map(function(k){return {id:baseId(k),q:cart[k],size:size
 if(!body.name||!body.email||!body.addr||!body.city){err.textContent='Please fill name, email, address and city.';return;}
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email)){err.textContent='That email does not look right.';return;}
 if(!API){err.textContent='Checkout is not connected yet — the store backend address is missing.';return;}
+if(!ccCode){err.textContent='Please select your country / region.';return;}
+if(coBlocked){err.textContent=coBlockMsg||'Sorry, we currently do not ship to this country.';return;}
 coBusy=true;
 var btn=this;btn.disabled=true;btn.firstChild.textContent='Submitting…';
 fetch(API+'/api/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
@@ -1941,7 +2066,7 @@ coDone(d);
 })['catch'](function(e){
 err.textContent=e.message||'Something went wrong, please retry.';
 })['finally'](function(){
-coBusy=false;btn.disabled=false;btn.firstChild.textContent='Submit request';
+coBusy=false;btn.disabled=coBlocked;btn.style.opacity=coBlocked?'.55':'';btn.firstChild.textContent='Submit request';
 });
 };
 
@@ -1949,6 +2074,8 @@ function coDone(d){
 var no=d.order.id, total=d.order.total;
 document.getElementById('coNo2').textContent=no;
 coRemember(no);
+var shp=document.getElementById('coShip2');
+if(shp){var shv=Number(d.order.shipping)||0;shp.textContent=shv>0?money(shv):'Free';}
 document.getElementById('coTotal2').textContent=total?money(total):'';
 var tip=(window.__svNote||'We have received your order request. Please contact us to get your payment link.')
 +'<br>Keep your order number <b>'+no+'</b> — you can check the status any time under <b>Track order</b>.';
